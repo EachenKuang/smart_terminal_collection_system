@@ -1,0 +1,4 @@
+interface:
+  display_name: "智能终端采集工作流"
+  short_description: "用日期范围驱动候选确认、证据深采、质量校验与标准表交付"
+  default_prompt: "Use $smart-terminal-collection to run the two-stage terminal collection workflow for a date range and deliver the standard Excel workbook."

@@ -1,0 +1,17 @@
+{
+  "contract_version": "1.0",
+  "run_id": "demo_cn_202607",
+  "review_tasks": [
+    {
+      "product_id": "demo_phone_cn",
+      "product_name": "示例手机",
+      "field_key": "battery_mah",
+      "field_name": "电池容量(mAh)",
+      "current_value": 5200,
+      "agent1": "通过",
+      "agent2": "通过",
+      "agent3": "通过",
+      "reason": "三方均与官方参数页一致。"
+    }
+  ]
+}

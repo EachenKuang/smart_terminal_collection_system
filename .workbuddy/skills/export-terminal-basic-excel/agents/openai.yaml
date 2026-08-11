@@ -1,0 +1,4 @@
+interface:
+  display_name: "终端 Basic Excel 导出"
+  short_description: "校验采集结果并稳定导出包含六个工作表的标准 Excel 文件"
+  default_prompt: "Use $export-terminal-basic-excel to validate collected records and export the standard six-sheet Excel workbook."

@@ -1,0 +1,10 @@
+{
+  "contract_version": "1.0",
+  "run_id": "demo_cn_202607",
+  "market": "CN",
+  "start_date": "2026-07-01",
+  "end_date": "2026-07-31",
+  "categories": ["smartphone", "tablet", "watch", "glasses", "earbuds"],
+  "date_window": "inclusive",
+  "candidate_grain": "main_product_model"
+}

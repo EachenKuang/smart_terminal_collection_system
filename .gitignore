@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules
+verification/
+runs/
+examples/demo-run/output/*.xlsx
+examples/demo-run/validation.json
+examples/demo-run/candidate-approval.json
+examples/demo-run/run-state.json

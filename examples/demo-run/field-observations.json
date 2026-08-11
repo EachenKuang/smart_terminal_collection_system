@@ -1,0 +1,106 @@
+{
+  "contract_version": "1.0",
+  "run_id": "demo_cn_202607",
+  "observations": [
+    {
+      "product_id": "demo_phone_cn",
+      "field_key": "announce_date",
+      "value": "2026-07-15",
+      "source_url": "https://example.invalid/demo-phone/launch",
+      "source_type": "official_launch",
+      "retrieved_at": "2026-08-01T10:30:00+08:00",
+      "status": "supports",
+      "note": "Demo official launch material"
+    },
+    {
+      "product_id": "demo_phone_cn",
+      "field_key": "launch_date",
+      "value": "2026-07-20",
+      "source_url": "https://example.invalid/demo-phone/store",
+      "source_type": "official_store",
+      "retrieved_at": "2026-08-01T10:31:00+08:00",
+      "status": "supports",
+      "note": "Demo official store"
+    },
+    {
+      "product_id": "demo_phone_cn",
+      "field_key": "starting_price_cny",
+      "value": 3999,
+      "source_url": "https://example.invalid/demo-phone/store",
+      "source_type": "official_store",
+      "retrieved_at": "2026-08-01T10:31:00+08:00",
+      "status": "supports",
+      "note": "Demo official store"
+    },
+    {
+      "product_id": "demo_phone_cn",
+      "field_key": "weight_g",
+      "value": 205,
+      "source_url": "https://example.invalid/demo-phone/spec",
+      "source_type": "official_product_page",
+      "retrieved_at": "2026-08-01T10:32:00+08:00",
+      "status": "supports",
+      "note": "Demo official specification"
+    },
+    {
+      "product_id": "demo_phone_cn",
+      "field_key": "display_size_inch",
+      "value": 6.7,
+      "source_url": "https://example.invalid/demo-phone/spec",
+      "source_type": "official_product_page",
+      "retrieved_at": "2026-08-01T10:32:00+08:00",
+      "status": "supports",
+      "note": "Demo official specification"
+    },
+    {
+      "product_id": "demo_phone_cn",
+      "field_key": "chipset",
+      "value": "Demo Mobile Platform",
+      "source_url": "https://example.invalid/demo-phone/spec",
+      "source_type": "official_product_page",
+      "retrieved_at": "2026-08-01T10:32:00+08:00",
+      "status": "supports",
+      "note": "Demo official specification"
+    },
+    {
+      "product_id": "demo_phone_cn",
+      "field_key": "battery_mah",
+      "value": 5200,
+      "source_url": "https://example.invalid/demo-phone/spec",
+      "source_type": "official_product_page",
+      "retrieved_at": "2026-08-01T10:32:00+08:00",
+      "status": "supports",
+      "note": "Demo official specification"
+    },
+    {
+      "product_id": "demo_phone_cn",
+      "field_key": "wired_charging_w",
+      "value": 80,
+      "source_url": "https://example.invalid/demo-phone/spec",
+      "source_type": "official_product_page",
+      "retrieved_at": "2026-08-01T10:32:00+08:00",
+      "status": "supports",
+      "note": "Demo official specification"
+    },
+    {
+      "product_id": "demo_phone_cn",
+      "field_key": "main_camera_mp",
+      "value": 50,
+      "source_url": "https://example.invalid/demo-phone/spec",
+      "source_type": "official_product_page",
+      "retrieved_at": "2026-08-01T10:32:00+08:00",
+      "status": "supports",
+      "note": "Demo official specification"
+    },
+    {
+      "product_id": "demo_phone_cn",
+      "field_key": "ai_features",
+      "value": "AI 摘要、AI 翻译",
+      "source_url": "https://example.invalid/demo-phone/ai",
+      "source_type": "official_product_page",
+      "retrieved_at": "2026-08-01T10:33:00+08:00",
+      "status": "supports",
+      "note": "Demo official AI page"
+    }
+  ]
+}

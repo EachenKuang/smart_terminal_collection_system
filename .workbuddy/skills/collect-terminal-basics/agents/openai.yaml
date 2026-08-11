@@ -1,0 +1,4 @@
+interface:
+  display_name: "终端 Basic 深采"
+  short_description: "依据确认候选与来源优先级采集可追溯的四十五字段数据"
+  default_prompt: "Use $collect-terminal-basics to collect evidence-backed 45-field Basic records for approved terminal candidates."

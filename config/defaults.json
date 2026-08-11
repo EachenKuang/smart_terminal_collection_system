@@ -1,0 +1,15 @@
+{
+  "contract_version": "1.0",
+  "market": "CN",
+  "categories": [
+    "smartphone",
+    "tablet",
+    "watch",
+    "glasses",
+    "earbuds"
+  ],
+  "date_window": "inclusive",
+  "candidate_grain": "main_product_model",
+  "formal_pool_rule": "announce_date_or_first_sale_date_in_window_with_cn_official_evidence",
+  "max_products_per_workbook": 200
+}

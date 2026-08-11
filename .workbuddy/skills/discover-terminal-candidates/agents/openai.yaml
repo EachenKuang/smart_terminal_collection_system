@@ -1,0 +1,4 @@
+interface:
+  display_name: "候选终端发现"
+  short_description: "发现并分类日期范围内中国大陆发布或首次开售的候选终端"
+  default_prompt: "Use $discover-terminal-candidates to discover and classify terminal candidates for the requested China date range."

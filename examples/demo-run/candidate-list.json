@@ -1,0 +1,47 @@
+{
+  "contract_version": "1.0",
+  "run_id": "demo_cn_202607",
+  "start_date": "2026-07-01",
+  "end_date": "2026-07-31",
+  "generated_at": "2026-08-01T10:00:00+08:00",
+  "candidates": [
+    {
+      "candidate_id": "demo_phone_cn",
+      "brand": "示例品牌",
+      "product_name_cn": "示例手机",
+      "category": "smartphone",
+      "form_factor": "bar",
+      "announce_date_cn": "2026-07-15",
+      "first_sale_date_cn": "2026-07-20",
+      "event_type": "both",
+      "inclusion_status": "formal",
+      "confidence": "high",
+      "basic_priority": "P0",
+      "official_url": "https://example.invalid/demo-phone/spec",
+      "supplement_url": null,
+      "evidence_summary": "中国区正式发布日期和首次开售日期均命中 2026 年 7 月窗口。",
+      "notes": "仅用于离线演示数据契约，不代表真实产品。",
+      "last_verified_at": "2026-08-01"
+    }
+  ],
+  "observation_pool": [
+    {
+      "candidate_id": "demo_glasses_observation_cn",
+      "brand": "示例品牌",
+      "product_name_cn": "示例眼镜概念款",
+      "category": "glasses",
+      "form_factor": "glasses",
+      "announce_date_cn": null,
+      "first_sale_date_cn": null,
+      "event_type": "unknown",
+      "inclusion_status": "observation",
+      "confidence": "low",
+      "basic_priority": "P2",
+      "official_url": null,
+      "supplement_url": "https://example.invalid/media/demo-glasses",
+      "evidence_summary": "只有概念线索，缺少中国区官方发布或开售证据。",
+      "notes": "保留在观察池，不进入深采。",
+      "last_verified_at": "2026-08-01"
+    }
+  ]
+}
