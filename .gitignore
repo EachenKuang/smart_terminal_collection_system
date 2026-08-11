@@ -4,6 +4,23 @@ __pycache__/
 .venv/
 node_modules
 verification/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# IDE settings
+.idea/
+.vscode/
+
+# WorkBuddy local state and generated review artifacts
+.workbuddy/memory/
+dist/*-runbook.zip
+
 runs/
 examples/demo-run/output/*.xlsx
 examples/demo-run/validation.json
