@@ -1,0 +1,1569 @@
+{
+  "contract_version": "1.0",
+  "run_id": "q3_voting_demo_202607",
+  "round_number": 3,
+  "candidate_input_sha256": "8732c2475e0c947a3212ec4fc9275d24d1b26abfe70424628543387116ce3511",
+  "quarter": "2026Q3",
+  "method_version": "quarterly-highlight-voting-v1-simulation-round3-blind",
+  "cutoff_date": "2026-07-24",
+  "generated_at": "2026-07-29T12:29:39.758Z",
+  "summary": {
+    "raw_nomination_count": 0,
+    "normalized_candidate_count": 18,
+    "recommended_count": 5,
+    "human_review_count": 3
+  },
+  "results": [
+    {
+      "highlight_id": "2026q3-july-18",
+      "direction": "儿童手表场景理解",
+      "highlight_name": "楼层定位4.0与商场行为预测",
+      "brands": [
+        "小天才"
+      ],
+      "models": [
+        "小天才电话手表 Z7 Pro"
+      ],
+      "technical_mechanism": "楼层定位4.0结合商场、地下车库行为预测和AI机审不良内容。",
+      "user_value": "在复杂室内环境中帮助家长理解孩子所在楼层和活动状态，并提供内容安全过滤。",
+      "horizontal_difference": "与1199元REDMI儿童电话手表Pro相比，1169元价位突出行为预测和AI内容机审。",
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "new",
+        "explanation": "Q1/Q2校准未出现儿童穿戴的场景理解与内容安全方向。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "小天才 小天才电话手表 Z7 Pro 官方页面",
+          "url": "https://www.okii.com/html/mobile/products/z7pro.html",
+          "supported_claims": [
+            "楼层定位4.0结合商场、地下车库行为预测和AI机审不良内容。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 4,
+        "same_price_differentiation": 5,
+        "user_perception": 5,
+        "source_heat": 1,
+        "industry_value": 5,
+        "reportability": 4,
+        "weighted_score": 87
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 96,
+          "reason": "在复杂室内环境中帮助家长理解孩子所在楼层和活动状态，并提供内容安全过滤。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "行为预测的准确率和误报需实测。"
+        },
+        "industry_management": {
+          "score": 87,
+          "reason": "Q1/Q2校准未出现儿童穿戴的场景理解与内容安全方向。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "儿童数据治理和算法边界需要关注。"
+        },
+        "terminal_company": {
+          "score": 91,
+          "reason": "与1199元REDMI儿童电话手表Pro相比，1169元价位突出行为预测和AI内容机审。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "差异点明确，但竞品可能快速跟进。"
+        },
+        "supply_chain_technology": {
+          "score": 86,
+          "reason": "楼层定位4.0结合商场、地下车库行为预测和AI机审不良内容。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "算法依赖定位数据质量，量产硬件细节未披露。"
+        },
+        "report_editor": {
+          "score": 92,
+          "reason": "官方资料可支持核心事实；与1199元REDMI儿童电话手表Pro相比，1169元价位突出行为预测和AI内容机审。。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "型号、电池等Basic字段存在冲突，但不直接影响本候选。"
+        },
+        "average_score": 90.4,
+        "score_spread": 10
+      },
+      "composite_score": 88.36,
+      "default_tier": "recommended",
+      "final_status": "recommended",
+      "review_triggers": [
+        "previous_generation_comparison_missing",
+        "unrelated_basic_field_conflicts_exist"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-12",
+      "direction": "成人智能手表长续航AI",
+      "highlight_name": "1000mAh大电池与腕上AI助理",
+      "brands": [
+        "荣耀"
+      ],
+      "models": [
+        "荣耀手表6 Plus 张雪机车联名款"
+      ],
+      "technical_mechanism": "1000mAh电池配合接入DeepSeek的YOYO腕上AI助理，以及跑姿、运动分析。",
+      "user_value": "兼顾长续航、问答交互与运动指导。",
+      "horizontal_difference": "在本次1000—2500元成人智能手表样本中，公开电池容量最高，并提供完整腕上AI与运动分析功能。",
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "evolved",
+        "explanation": "将Q2大电池与AI交互两个方向在成人手表上合并。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "荣耀 荣耀手表6 Plus 张雪机车联名款 官方页面",
+          "url": "https://www.honor.com/cn/wearables/honor-watch-6-plus/spec/",
+          "supported_claims": [
+            "1000mAh电池配合接入DeepSeek的YOYO腕上AI助理，以及跑姿、运动分析。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 4,
+        "same_price_differentiation": 5,
+        "user_perception": 5,
+        "source_heat": 1,
+        "industry_value": 4,
+        "reportability": 4,
+        "weighted_score": 85
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 91,
+          "reason": "兼顾长续航、问答交互与运动指导。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "联名款价格和设计会影响普适性。"
+        },
+        "industry_management": {
+          "score": 83,
+          "reason": "将Q2大电池与AI交互两个方向在成人手表上合并。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "AI模型接入不等于持续高频使用。"
+        },
+        "terminal_company": {
+          "score": 92,
+          "reason": "在本次1000—2500元成人智能手表样本中，公开电池容量最高，并提供完整腕上AI与运动分析功能。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "差异点部分来自系列基础能力。"
+        },
+        "supply_chain_technology": {
+          "score": 83,
+          "reason": "1000mAh电池配合接入DeepSeek的YOYO腕上AI助理，以及跑姿、运动分析。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "大电池对重量和佩戴体验的影响待测。"
+        },
+        "report_editor": {
+          "score": 88,
+          "reason": "官方资料可支持核心事实；在本次1000—2500元成人智能手表样本中，公开电池容量最高，并提供完整腕上AI与运动分析功能。。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "开售状态存在复核更新，但不影响本候选核心事实。"
+        },
+        "average_score": 87.4,
+        "score_spread": 9
+      },
+      "composite_score": 85.96,
+      "default_tier": "recommended",
+      "final_status": "recommended",
+      "review_triggers": [
+        "previous_generation_comparison_missing",
+        "sales_status_review_updates_exist"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-16",
+      "direction": "记忆型AI眼镜",
+      "highlight_name": "从场景记录到WorkBuddy任务执行的记忆闭环",
+      "brands": [
+        "李未可"
+      ],
+      "models": [
+        "李未可 X-AI记忆眼镜"
+      ],
+      "technical_mechanism": "Wake-AI 3.0、Memory Policy Engine、结构化记忆和精准召回连接纪要、待办与WorkBuddy任务执行。",
+      "user_value": "把日常记录进一步转成可检索知识和可执行任务。",
+      "horizontal_difference": "在本次AI眼镜样本中，唯一明确写入WorkBuddy任务执行链路；但与另一款样本价格不在同一档。",
+      "vertical_newness": "相较Q2伴随式AI讨论，新增“记忆策略—结构化召回—任务执行”的闭环。",
+      "historical_relation": {
+        "label": "evolved",
+        "explanation": "把Q2伴随式AI从问答和记录推进到任务执行。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "李未可 李未可 X-AI记忆眼镜 官方页面",
+          "url": "https://www.lawaken.com/",
+          "supported_claims": [
+            "Wake-AI 3.0、Memory Policy Engine、结构化记忆和精准召回连接纪要、待办与WorkBuddy任务执行。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 5,
+        "same_price_differentiation": 4,
+        "user_perception": 5,
+        "source_heat": 1,
+        "industry_value": 5,
+        "reportability": 5,
+        "weighted_score": 88
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 80,
+          "reason": "把日常记录进一步转成可检索知识和可执行任务。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "预约阶段，真实体验和续航未知。"
+        },
+        "industry_management": {
+          "score": 82,
+          "reason": "把Q2伴随式AI从问答和记录推进到任务执行。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "记忆到执行具有观察价值，但尚未形成规模。"
+        },
+        "terminal_company": {
+          "score": 82,
+          "reason": "在本次AI眼镜样本中，唯一明确写入WorkBuddy任务执行链路；但与另一款样本价格不在同一档。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "产品差异强，商业闭环和用户留存待验证。"
+        },
+        "supply_chain_technology": {
+          "score": 75,
+          "reason": "Wake-AI 3.0、Memory Policy Engine、结构化记忆和精准召回连接纪要、待办与WorkBuddy任务执行。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "外挂摄像模组、云端记忆和任务执行的稳定性未知。"
+        },
+        "report_editor": {
+          "score": 75,
+          "reason": "官方资料可支持核心事实；在本次AI眼镜样本中，唯一明确写入WorkBuddy任务执行链路；但与另一款样本价格不在同一档。。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "高分来自机制完整，仍需上市实测后确认。"
+        },
+        "average_score": 78.8,
+        "score_spread": 7
+      },
+      "composite_score": 84.32,
+      "default_tier": "recommended",
+      "final_status": "human_review",
+      "review_triggers": [
+        "product_not_yet_on_sale",
+        "same_price_comparison_incomplete",
+        "experience_evidence_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-05",
+      "direction": "入门手机长续航",
+      "highlight_name": "1299元档8000mAh与45W快充下探",
+      "brands": [
+        "REDMI"
+      ],
+      "models": [
+        "REDMI Note 17"
+      ],
+      "technical_mechanism": "在1299元起售价中组合8000mAh电池、45W有线充电和IP65防护。",
+      "user_value": "让入门用户获得更长续航和更可用的补能速度。",
+      "horizontal_difference": "与同为1299元的iQOO Z11i相比，电池为8000mAh对6500mAh，充电为45W对15W。",
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "evolved",
+        "explanation": "延续Q2超大容量电池方向，并进一步下探到1299元档。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "REDMI REDMI Note 17 官方页面",
+          "url": "https://www.mi.com/prod/redmi-note-17/specs",
+          "supported_claims": [
+            "在1299元起售价中组合8000mAh电池、45W有线充电和IP65防护。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 3,
+        "same_price_differentiation": 5,
+        "user_perception": 5,
+        "source_heat": 1,
+        "industry_value": 4,
+        "reportability": 4,
+        "weighted_score": 81
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 89,
+          "reason": "让入门用户获得更长续航和更可用的补能速度。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "重量、寿命和实际续航仍需实测。"
+        },
+        "industry_management": {
+          "score": 78,
+          "reason": "延续Q2超大容量电池方向，并进一步下探到1299元档。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "本轮只验证价格下探，未验证行业普遍性。"
+        },
+        "terminal_company": {
+          "score": 88,
+          "reason": "与同为1299元的iQOO Z11i相比，电池为8000mAh对6500mAh，充电为45W对15W。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "大电池可能被快速复制。"
+        },
+        "supply_chain_technology": {
+          "score": 76,
+          "reason": "在1299元起售价中组合8000mAh电池、45W有线充电和IP65防护。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "高能量密度电芯的寿命与成本未披露。"
+        },
+        "report_editor": {
+          "score": 86,
+          "reason": "官方资料可支持核心事实；与同为1299元的iQOO Z11i相比，电池为8000mAh对6500mAh，充电为45W对15W。。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "需要避免把样本内领先写成全市场第一。"
+        },
+        "average_score": 83.4,
+        "score_spread": 13
+      },
+      "composite_score": 81.96,
+      "default_tier": "recommended",
+      "final_status": "recommended",
+      "review_triggers": [
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-06",
+      "direction": "耐用型手机",
+      "highlight_name": "1599元档9000mAh与IP69K耐用组合",
+      "brands": [
+        "REDMI"
+      ],
+      "models": [
+        "REDMI Note 17 Pro"
+      ],
+      "technical_mechanism": "9000mAh电池、67W有线充电与IP66/IP68/IP69/IP69K多级防护形成续航耐用组合。",
+      "user_value": "面向重度续航和复杂环境用户，同时降低补能等待。",
+      "horizontal_difference": "在本次1299—1599元手机样本中，电池容量最高且防护等级最完整。",
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "evolved",
+        "explanation": "在Q2大电池方向上叠加耐用防护，形成更完整的产品价值。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "REDMI REDMI Note 17 Pro 官方页面",
+          "url": "https://www.mi.com/prod/redmi-note-17-pro/specs",
+          "supported_claims": [
+            "9000mAh电池、67W有线充电与IP66/IP68/IP69/IP69K多级防护形成续航耐用组合。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 4,
+        "same_price_differentiation": 3,
+        "user_perception": 5,
+        "source_heat": 1,
+        "industry_value": 5,
+        "reportability": 5,
+        "weighted_score": 80
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 89,
+          "reason": "面向重度续航和复杂环境用户，同时降低补能等待。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "厚重感和长期电池健康需实测。"
+        },
+        "industry_management": {
+          "score": 79,
+          "reason": "在Q2大电池方向上叠加耐用防护，形成更完整的产品价值。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "同价位判断基于7月样本，市场范围有限。"
+        },
+        "terminal_company": {
+          "score": 80,
+          "reason": "在本次1299—1599元手机样本中，电池容量最高且防护等级最完整。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "差异点依赖电池和防护组合，品牌壁垒待观察。"
+        },
+        "supply_chain_technology": {
+          "score": 85,
+          "reason": "9000mAh电池、67W有线充电与IP66/IP68/IP69/IP69K多级防护形成续航耐用组合。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "高防护与大电池对结构、成本和良率的影响未披露。"
+        },
+        "report_editor": {
+          "score": 90,
+          "reason": "官方资料可支持核心事实；在本次1299—1599元手机样本中，电池容量最高且防护等级最完整。。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "报告中需明确“本次样本”口径。"
+        },
+        "average_score": 84.6,
+        "score_spread": 11
+      },
+      "composite_score": 81.84,
+      "default_tier": "recommended",
+      "final_status": "recommended",
+      "review_triggers": [
+        "previous_generation_comparison_missing",
+        "same_price_market_scope_limited"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-17",
+      "direction": "儿童手表安全定位",
+      "highlight_name": "AI楼层定位与无网络定位",
+      "brands": [
+        "REDMI"
+      ],
+      "models": [
+        "REDMI 儿童电话手表 Pro"
+      ],
+      "technical_mechanism": "AI楼层定位算法3.0与低电量关机后的无网络定位能力组合。",
+      "user_value": "提高商场、楼宇和失联场景下的儿童位置可用性。",
+      "horizontal_difference": "与1169元小天才Z7 Pro相比，1199元价位突出无网络定位；对方更强调楼层定位4.0和行为预测。",
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "new",
+        "explanation": "Q1/Q2校准未出现儿童安全定位方向。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "REDMI REDMI 儿童电话手表 Pro 官方页面",
+          "url": "https://weibo.com/u/2879275345",
+          "supported_claims": [
+            "AI楼层定位算法3.0与低电量关机后的无网络定位能力组合。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 4,
+        "technical_innovation": 4,
+        "same_price_differentiation": 5,
+        "user_perception": 5,
+        "source_heat": 1,
+        "industry_value": 5,
+        "reportability": 4,
+        "weighted_score": 83
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 88,
+          "reason": "提高商场、楼宇和失联场景下的儿童位置可用性。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "定位准确率决定实际安全价值。"
+        },
+        "industry_management": {
+          "score": 77,
+          "reason": "Q1/Q2校准未出现儿童安全定位方向。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "儿童定位涉及隐私、安全与合规边界。"
+        },
+        "terminal_company": {
+          "score": 86,
+          "reason": "与1169元小天才Z7 Pro相比，1199元价位突出无网络定位；对方更强调楼层定位4.0和行为预测。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "同价位差异清晰但需要真实场景验证。"
+        },
+        "supply_chain_technology": {
+          "score": 84,
+          "reason": "AI楼层定位算法3.0与低电量关机后的无网络定位能力组合。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "算法与硬件协同细节未披露。"
+        },
+        "report_editor": {
+          "score": 65,
+          "reason": "官方资料可支持核心事实；与1169元小天才Z7 Pro相比，1199元价位突出无网络定位；对方更强调楼层定位4.0和行为预测。。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "官方微博信息粒度有限，编辑侧证据分明显偏低。"
+        },
+        "average_score": 80,
+        "score_spread": 23
+      },
+      "composite_score": 81.8,
+      "default_tier": "recommended",
+      "final_status": "recommended",
+      "review_triggers": [
+        "role_score_spread_over_30",
+        "official_source_detail_limited",
+        "basic_field_review_failures"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-15",
+      "direction": "无摄像头AI眼镜",
+      "highlight_name": "音频无感记录与长期个人知识库",
+      "brands": [
+        "Moonix"
+      ],
+      "models": [
+        "Moonix AI眼镜标准版"
+      ],
+      "technical_mechanism": "标准版不搭载摄像头，以音频记录、AI总结、主动式助手和长期个人知识库形成记忆链路。",
+      "user_value": "降低记录负担，并减少摄像头带来的部分隐私顾虑。",
+      "horizontal_difference": "与本次另一款可选摄像模组的AI眼镜相比，采用无摄像头、音频为主的差异路线；但价格不在同一档。",
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "evolved",
+        "explanation": "在Q2伴随式AI方向上，进一步形成无摄像头与长期知识库路线。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "Moonix Moonix AI眼镜标准版 官方页面",
+          "url": "https://moonix.cn/",
+          "supported_claims": [
+            "标准版不搭载摄像头，以音频记录、AI总结、主动式助手和长期个人知识库形成记忆链路。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 5,
+        "same_price_differentiation": 3,
+        "user_perception": 5,
+        "source_heat": 1,
+        "industry_value": 5,
+        "reportability": 5,
+        "weighted_score": 84
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 77,
+          "reason": "降低记录负担，并减少摄像头带来的部分隐私顾虑。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "录音准确率、续航和隐私机制需实测。"
+        },
+        "industry_management": {
+          "score": 71,
+          "reason": "在Q2伴随式AI方向上，进一步形成无摄像头与长期知识库路线。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "路线新颖，但行业扩散尚未验证。"
+        },
+        "terminal_company": {
+          "score": 70,
+          "reason": "与本次另一款可选摄像模组的AI眼镜相比，采用无摄像头、音频为主的差异路线；但价格不在同一档。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "无摄像头降低能力边界，商业定位需验证。"
+        },
+        "supply_chain_technology": {
+          "score": 75,
+          "reason": "标准版不搭载摄像头，以音频记录、AI总结、主动式助手和长期个人知识库形成记忆链路。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "长期知识库的成本、时延与隐私治理未披露。"
+        },
+        "report_editor": {
+          "score": 68,
+          "reason": "官方资料可支持核心事实；与本次另一款可选摄像模组的AI眼镜相比，采用无摄像头、音频为主的差异路线；但价格不在同一档。。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "官网与发布材料存在功能口径冲突，必须人工复核。"
+        },
+        "average_score": 72.2,
+        "score_spread": 9
+      },
+      "composite_score": 79.28,
+      "default_tier": "backup",
+      "final_status": "human_review",
+      "review_triggers": [
+        "same_price_comparison_incomplete",
+        "experience_evidence_missing",
+        "official_feature_conflict_noted"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-14",
+      "direction": "专业户外穿戴",
+      "highlight_name": "IP69K、10ATM与EN13319专业防护",
+      "brands": [
+        "三星"
+      ],
+      "models": [
+        "Samsung Galaxy Watch Ultra2"
+      ],
+      "technical_mechanism": "将IP69K、10ATM防水和EN13319潜水设备标准组合到800mAh户外手表。",
+      "user_value": "覆盖高压水流、深水和专业户外场景。",
+      "horizontal_difference": null,
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "new",
+        "explanation": "Q1/Q2校准未出现专业户外手表防护标准方向。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "三星 Samsung Galaxy Watch Ultra2 官方页面",
+          "url": "https://www.samsung.com.cn/watches/galaxy-watch/galaxy-watch-ultra2-titanium-silver-lte-sm-l7150zsachc/",
+          "supported_claims": [
+            "将IP69K、10ATM防水和EN13319潜水设备标准组合到800mAh户外手表。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 4,
+        "same_price_differentiation": 3,
+        "user_perception": 5,
+        "source_heat": 1,
+        "industry_value": 5,
+        "reportability": 4,
+        "weighted_score": 79
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 84,
+          "reason": "覆盖高压水流、深水和专业户外场景。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "5299元价格和专业定位限制人群。"
+        },
+        "industry_management": {
+          "score": 75,
+          "reason": "Q1/Q2校准未出现专业户外手表防护标准方向。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "需要与专业运动表做同价位对比。"
+        },
+        "terminal_company": {
+          "score": 70,
+          "reason": "现有资料尚未建立同价位差异。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "标准组合明确，但产品差异需要实测支撑。"
+        },
+        "supply_chain_technology": {
+          "score": 75,
+          "reason": "将IP69K、10ATM防水和EN13319潜水设备标准组合到800mAh户外手表。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "高防护结构对重量、维修和成本有影响。"
+        },
+        "report_editor": {
+          "score": 77,
+          "reason": "官方资料可支持核心事实；关键比较证据仍缺失。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "缺少上代变化说明，暂按观察处理。"
+        },
+        "average_score": 76.2,
+        "score_spread": 14
+      },
+      "composite_score": 77.88,
+      "default_tier": "backup",
+      "final_status": "watch",
+      "review_triggers": [
+        "same_price_comparison_missing",
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-08",
+      "direction": "大折叠专业影像",
+      "highlight_name": "215g大折叠中的200MP主摄",
+      "brands": [
+        "三星"
+      ],
+      "models": [
+        "Samsung Galaxy Z Fold8 Ultra"
+      ],
+      "technical_mechanism": "在215g大折叠机身中集成200MP主摄、50MP超广角和3倍长焦。",
+      "user_value": "降低大折叠携带负担，同时增强主摄解析力和多焦段覆盖。",
+      "horizontal_difference": null,
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "evolved",
+        "explanation": "把Q1/Q2专业影像方向延伸到更轻的大折叠形态。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "三星 Samsung Galaxy Z Fold8 Ultra 官方页面",
+          "url": "https://www.samsung.com.cn/smartphones/galaxy-z-fold8-ultra/specs/",
+          "supported_claims": [
+            "在215g大折叠机身中集成200MP主摄、50MP超广角和3倍长焦。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 4,
+        "same_price_differentiation": 2,
+        "user_perception": 5,
+        "source_heat": 1,
+        "industry_value": 5,
+        "reportability": 5,
+        "weighted_score": 76
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 76,
+          "reason": "降低大折叠携带负担，同时增强主摄解析力和多焦段覆盖。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "14999元价格限制普及度。"
+        },
+        "industry_management": {
+          "score": 72,
+          "reason": "把Q1/Q2专业影像方向延伸到更轻的大折叠形态。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "缺少同价位折叠屏影像实测。"
+        },
+        "terminal_company": {
+          "score": 67,
+          "reason": "现有资料尚未建立同价位差异。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "高端定位清晰但市场规模有限。"
+        },
+        "supply_chain_technology": {
+          "score": 79,
+          "reason": "在215g大折叠机身中集成200MP主摄、50MP超广角和3倍长焦。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "轻量结构与影像模组的成本、良率未知。"
+        },
+        "report_editor": {
+          "score": 80,
+          "reason": "官方资料可支持核心事实；关键比较证据仍缺失。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "不能仅凭像素和重量认定为行业突破。"
+        },
+        "average_score": 74.8,
+        "score_spread": 13
+      },
+      "composite_score": 75.52,
+      "default_tier": "backup",
+      "final_status": "watch",
+      "review_triggers": [
+        "same_price_comparison_missing",
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-02",
+      "direction": "平板AI生产力",
+      "highlight_name": "同价位平板中的AI学习办公组合",
+      "brands": [
+        "vivo"
+      ],
+      "models": [
+        "vivo Pad5c"
+      ],
+      "technical_mechanism": "骁龙8s Gen 3与同声传译、AI转记、万能文档、小V圈搜、AI PPT助手形成学习办公工具链。",
+      "user_value": "将课堂、会议、资料整理和演示制作串成更完整的平板工作流。",
+      "horizontal_difference": "与同为2699元、相同芯片和10000mAh电池的iQOO Pad5c相比，官方功能列表多出小V圈搜和AI PPT助手。",
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "evolved",
+        "explanation": "延续Q2终端AI交互方向，并向平板生产力场景扩展。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "vivo vivo Pad5c 官方页面",
+          "url": "https://shop.vivo.com.cn/product/10029907?skuId=179282",
+          "supported_claims": [
+            "骁龙8s Gen 3与同声传译、AI转记、万能文档、小V圈搜、AI PPT助手形成学习办公工具链。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 3,
+        "same_price_differentiation": 4,
+        "user_perception": 4,
+        "source_heat": 1,
+        "industry_value": 3,
+        "reportability": 4,
+        "weighted_score": 72
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 75,
+          "reason": "将课堂、会议、资料整理和演示制作串成更完整的平板工作流。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "AI功能实际可用性和会员限制待体验。"
+        },
+        "industry_management": {
+          "score": 66,
+          "reason": "延续Q2终端AI交互方向，并向平板生产力场景扩展。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "更多是应用组合，底层技术增量不充分。"
+        },
+        "terminal_company": {
+          "score": 76,
+          "reason": "与同为2699元、相同芯片和10000mAh电池的iQOO Pad5c相比，官方功能列表多出小V圈搜和AI PPT助手。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "同品牌体系内差异未必形成长期壁垒。"
+        },
+        "supply_chain_technology": {
+          "score": 70,
+          "reason": "骁龙8s Gen 3与同声传译、AI转记、万能文档、小V圈搜、AI PPT助手形成学习办公工具链。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "依赖云端服务时的成本和时延未知。"
+        },
+        "report_editor": {
+          "score": 79,
+          "reason": "官方资料可支持核心事实；与同为2699元、相同芯片和10000mAh电池的iQOO Pad5c相比，官方功能列表多出小V圈搜和AI PPT助手。。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "需补充功能演示或实测证据。"
+        },
+        "average_score": 73.2,
+        "score_spread": 13
+      },
+      "composite_score": 72.48,
+      "default_tier": "backup",
+      "final_status": "backup",
+      "review_triggers": [
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-01",
+      "direction": "折叠屏轻薄与续航",
+      "highlight_name": "7000mAh大折叠的轻薄续航平衡",
+      "brands": [
+        "vivo"
+      ],
+      "models": [
+        "vivo X Fold6"
+      ],
+      "technical_mechanism": "在大折叠形态中组合7000mAh电池、9.40mm折叠厚度和228g整机重量。",
+      "user_value": "降低大折叠用户对续航和携带负担二选一的压力。",
+      "horizontal_difference": null,
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "evolved",
+        "explanation": "将Q2的超大容量电池方向延伸到大折叠形态。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "vivo vivo X Fold6 官方页面",
+          "url": "https://www.vivo.com.cn/vivo/param/xfold6",
+          "supported_claims": [
+            "在大折叠形态中组合7000mAh电池、9.40mm折叠厚度和228g整机重量。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 4,
+        "same_price_differentiation": 2,
+        "user_perception": 4,
+        "source_heat": 1,
+        "industry_value": 4,
+        "reportability": 4,
+        "weighted_score": 70
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 66,
+          "reason": "降低大折叠用户对续航和携带负担二选一的压力。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "真实续航和折叠手感仍需实测。"
+        },
+        "industry_management": {
+          "score": 67,
+          "reason": "将Q2的超大容量电池方向延伸到大折叠形态。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "缺少同价位大折叠横向基准。"
+        },
+        "terminal_company": {
+          "score": 61,
+          "reason": "现有资料尚未建立同价位差异。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "轻薄与大电池组合容易被竞品快速跟进。"
+        },
+        "supply_chain_technology": {
+          "score": 73,
+          "reason": "在大折叠形态中组合7000mAh电池、9.40mm折叠厚度和228g整机重量。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "电芯、铰链和散热协同成本未披露。"
+        },
+        "report_editor": {
+          "score": 66,
+          "reason": "官方资料可支持核心事实；关键比较证据仍缺失。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "缺少上代对比，暂不能写成代际突破。"
+        },
+        "average_score": 66.6,
+        "score_spread": 12
+      },
+      "composite_score": 68.64,
+      "default_tier": "watch",
+      "final_status": "watch",
+      "review_triggers": [
+        "same_price_comparison_missing",
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-07",
+      "direction": "中端手机续航补能",
+      "highlight_name": "8000mAh与80W快充的中端组合",
+      "brands": [
+        "OPPO"
+      ],
+      "models": [
+        "OPPO K15"
+      ],
+      "technical_mechanism": "在2299元手机中组合8000mAh电池、80W有线充电和IP69防护。",
+      "user_value": "兼顾长续航、较快补能与日常防护。",
+      "horizontal_difference": null,
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "continued",
+        "explanation": "延续Q2大电池方向，产品组合完整但新增判断有限。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "OPPO OPPO K15 官方页面",
+          "url": "https://www.opposhop.cn/cn/web/products/42017.html",
+          "supported_claims": [
+            "在2299元手机中组合8000mAh电池、80W有线充电和IP69防护。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 3,
+        "same_price_differentiation": 2,
+        "user_perception": 5,
+        "source_heat": 1,
+        "industry_value": 4,
+        "reportability": 4,
+        "weighted_score": 69
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 77,
+          "reason": "兼顾长续航、较快补能与日常防护。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "实际续航和充电温控待测。"
+        },
+        "industry_management": {
+          "score": 58,
+          "reason": "延续Q2大电池方向，产品组合完整但新增判断有限。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "缺少同价位竞品比较。"
+        },
+        "terminal_company": {
+          "score": 57,
+          "reason": "现有资料尚未建立同价位差异。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "规格组合可复制。"
+        },
+        "supply_chain_technology": {
+          "score": 62,
+          "reason": "在2299元手机中组合8000mAh电池、80W有线充电和IP69防护。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "大电池与快充的寿命平衡未披露。"
+        },
+        "report_editor": {
+          "score": 66,
+          "reason": "官方资料可支持核心事实；关键比较证据仍缺失。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "证据足以写产品点，但不足以写行业领先。"
+        },
+        "average_score": 64,
+        "score_spread": 20
+      },
+      "composite_score": 67,
+      "default_tier": "watch",
+      "final_status": "watch",
+      "review_triggers": [
+        "same_price_comparison_missing",
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-10",
+      "direction": "小折叠外屏交互",
+      "highlight_name": "4.1英寸120Hz外屏与AI拍摄联动",
+      "brands": [
+        "三星"
+      ],
+      "models": [
+        "Samsung Galaxy Z Flip8"
+      ],
+      "technical_mechanism": "4.1英寸最高120Hz外屏配合AI自动变焦、即时简报和照片助手。",
+      "user_value": "减少展开手机的频率，并增强自拍取景和轻交互效率。",
+      "horizontal_difference": null,
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "continued",
+        "explanation": "延续折叠屏交互和AI辅助方向，场景清晰但缺少代际证据。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "三星 Samsung Galaxy Z Flip8 官方页面",
+          "url": "https://www.samsung.com.cn/smartphones/galaxy-z-flip8/specs/",
+          "supported_claims": [
+            "4.1英寸最高120Hz外屏配合AI自动变焦、即时简报和照片助手。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 3,
+        "same_price_differentiation": 2,
+        "user_perception": 4,
+        "source_heat": 1,
+        "industry_value": 3,
+        "reportability": 4,
+        "weighted_score": 64
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 61,
+          "reason": "减少展开手机的频率，并增强自拍取景和轻交互效率。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "外屏应用适配范围决定真实价值。"
+        },
+        "industry_management": {
+          "score": 58,
+          "reason": "延续折叠屏交互和AI辅助方向，场景清晰但缺少代际证据。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "对行业路线的推动程度待观察。"
+        },
+        "terminal_company": {
+          "score": 53,
+          "reason": "现有资料尚未建立同价位差异。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "小折叠外屏已是成熟竞争方向。"
+        },
+        "supply_chain_technology": {
+          "score": 58,
+          "reason": "4.1英寸最高120Hz外屏配合AI自动变焦、即时简报和照片助手。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "外屏功耗和耐用性影响体验。"
+        },
+        "report_editor": {
+          "score": 67,
+          "reason": "官方资料可支持核心事实；关键比较证据仍缺失。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "需补上代和竞品外屏对比。"
+        },
+        "average_score": 59.4,
+        "score_spread": 14
+      },
+      "composite_score": 62.16,
+      "default_tier": "watch",
+      "final_status": "watch",
+      "review_triggers": [
+        "same_price_comparison_missing",
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-11",
+      "direction": "耳机音质与AI",
+      "highlight_name": "独立Hi-Fi DAC与AI翻译组合",
+      "brands": [
+        "vivo"
+      ],
+      "models": [
+        "vivo TWS 5 Pro"
+      ],
+      "technical_mechanism": "耳机端独立Hi-Fi DAC配合蓝心小V、AI智能播报和智慧翻译。",
+      "user_value": "在音质之外增加信息播报和跨语言沟通场景。",
+      "horizontal_difference": null,
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "new",
+        "explanation": "Q1/Q2校准未出现耳机端音质芯片与AI服务组合。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "vivo vivo TWS 5 Pro 官方页面",
+          "url": "https://m.vivo.com.cn/brand/news/detail?id=1369&type=0",
+          "supported_claims": [
+            "耳机端独立Hi-Fi DAC配合蓝心小V、AI智能播报和智慧翻译。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 4,
+        "technical_innovation": 4,
+        "same_price_differentiation": 2,
+        "user_perception": 4,
+        "source_heat": 1,
+        "industry_value": 4,
+        "reportability": 4,
+        "weighted_score": 66
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 65,
+          "reason": "在音质之外增加信息播报和跨语言沟通场景。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "翻译准确率和续航影响真实体验。"
+        },
+        "industry_management": {
+          "score": 55,
+          "reason": "Q1/Q2校准未出现耳机端音质芯片与AI服务组合。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "AI耳机方向是否形成趋势仍需更多样本。"
+        },
+        "terminal_company": {
+          "score": 49,
+          "reason": "现有资料尚未建立同价位差异。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "服务依赖生态，跨品牌壁垒有限。"
+        },
+        "supply_chain_technology": {
+          "score": 56,
+          "reason": "耳机端独立Hi-Fi DAC配合蓝心小V、AI智能播报和智慧翻译。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "三Agent复核对芯片字段存在冲突，需回到官方规格确认。"
+        },
+        "report_editor": {
+          "score": 47,
+          "reason": "官方资料可支持核心事实；关键比较证据仍缺失。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "关键芯片口径未统一，暂不宜直接入选。"
+        },
+        "average_score": 54.4,
+        "score_spread": 18
+      },
+      "composite_score": 61.36,
+      "default_tier": "watch",
+      "final_status": "human_review",
+      "review_triggers": [
+        "chipset_review_conflict",
+        "same_price_comparison_missing",
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-13",
+      "direction": "智能手表AI健康",
+      "highlight_name": "Wear Elite平台与Galaxy AI健康交互",
+      "brands": [
+        "三星"
+      ],
+      "models": [
+        "Samsung Galaxy Watch9"
+      ],
+      "technical_mechanism": "Snapdragon Wear Elite平台配合Galaxy AI和抬腕唤醒Bixby。",
+      "user_value": "提高腕上语音交互和健康信息获取效率。",
+      "horizontal_difference": null,
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "continued",
+        "explanation": "延续终端AI交互方向，缺少可核验的新增场景或代际幅度。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "三星 Samsung Galaxy Watch9 官方页面",
+          "url": "https://www.samsung.com.cn/watches/galaxy-watch/galaxy-watch9-40mm-cream-bluetooth-sm-l340nzeachc/",
+          "supported_claims": [
+            "Snapdragon Wear Elite平台配合Galaxy AI和抬腕唤醒Bixby。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 3,
+        "same_price_differentiation": 2,
+        "user_perception": 4,
+        "source_heat": 1,
+        "industry_value": 3,
+        "reportability": 3,
+        "weighted_score": 63
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 63,
+          "reason": "提高腕上语音交互和健康信息获取效率。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "AI健康建议的准确性和本地适配待验证。"
+        },
+        "industry_management": {
+          "score": 53,
+          "reason": "延续终端AI交互方向，缺少可核验的新增场景或代际幅度。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "产业影响依赖生态规模。"
+        },
+        "terminal_company": {
+          "score": 54,
+          "reason": "现有资料尚未建立同价位差异。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "与既有智能手表AI体验差异不清。"
+        },
+        "supply_chain_technology": {
+          "score": 59,
+          "reason": "Snapdragon Wear Elite平台配合Galaxy AI和抬腕唤醒Bixby。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "芯片升级的能效收益缺少数据。"
+        },
+        "report_editor": {
+          "score": 61,
+          "reason": "官方资料可支持核心事实；关键比较证据仍缺失。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "缺少具体功能效果和对比证据。"
+        },
+        "average_score": 58,
+        "score_spread": 10
+      },
+      "composite_score": 61,
+      "default_tier": "watch",
+      "final_status": "watch",
+      "review_triggers": [
+        "same_price_comparison_missing",
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-09",
+      "direction": "大折叠综合体验",
+      "highlight_name": "第五代骁龙平台与Galaxy AI组合",
+      "brands": [
+        "三星"
+      ],
+      "models": [
+        "Samsung Galaxy Z Fold8"
+      ],
+      "technical_mechanism": "第五代骁龙8至尊版for Galaxy与Galaxy AI即时推荐、专属直拍、照片助手结合。",
+      "user_value": "为大折叠提供性能、内容处理与拍摄辅助。",
+      "horizontal_difference": null,
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "repeated",
+        "explanation": "AI与旗舰芯片组合属于持续升级，缺少明确新机制。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "三星 Samsung Galaxy Z Fold8 官方页面",
+          "url": "https://www.samsung.com.cn/smartphones/galaxy-z-fold8/specs/",
+          "supported_claims": [
+            "第五代骁龙8至尊版for Galaxy与Galaxy AI即时推荐、专属直拍、照片助手结合。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 3,
+        "same_price_differentiation": 1,
+        "user_perception": 3,
+        "source_heat": 1,
+        "industry_value": 3,
+        "reportability": 3,
+        "weighted_score": 56
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 48,
+          "reason": "为大折叠提供性能、内容处理与拍摄辅助。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "AI功能价值需结合实际场景验证。"
+        },
+        "industry_management": {
+          "score": 46,
+          "reason": "AI与旗舰芯片组合属于持续升级，缺少明确新机制。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "行业新增价值不清晰。"
+        },
+        "terminal_company": {
+          "score": 36,
+          "reason": "现有资料尚未建立同价位差异。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "难与同系Ultra及其他大折叠拉开差异。"
+        },
+        "supply_chain_technology": {
+          "score": 48,
+          "reason": "第五代骁龙8至尊版for Galaxy与Galaxy AI即时推荐、专属直拍、照片助手结合。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "成熟平台集成，供应链观察点有限。"
+        },
+        "report_editor": {
+          "score": 46,
+          "reason": "官方资料可支持核心事实；关键比较证据仍缺失。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "叙事容易停留在功能罗列。"
+        },
+        "average_score": 44.8,
+        "score_spread": 12
+      },
+      "composite_score": 51.52,
+      "default_tier": "rejected",
+      "final_status": "rejected",
+      "review_triggers": [
+        "same_price_comparison_missing",
+        "previous_generation_comparison_missing",
+        "technical_mechanism_not_specific"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-03",
+      "direction": "平板性能与续航",
+      "highlight_name": "骁龙8s Gen 3与10000mAh的性能续航组合",
+      "brands": [
+        "iQOO"
+      ],
+      "models": [
+        "iQOO Pad5c"
+      ],
+      "technical_mechanism": "在2699元平板中组合骁龙8s Gen 3、10000mAh电池和44W充电。",
+      "user_value": "满足长时间娱乐和轻办公的基础性能、续航需求。",
+      "horizontal_difference": "同价位vivo Pad5c硬件接近且AI功能列表更完整，本候选未形成明确优势。",
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "repeated",
+        "explanation": "属于常规性能与电池规格组合，未形成新的季度判断。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "iQOO iQOO Pad5c 官方页面",
+          "url": "https://shop.vivo.com.cn/product/10029908?skuId=179294",
+          "supported_claims": [
+            "在2699元平板中组合骁龙8s Gen 3、10000mAh电池和44W充电。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 2,
+        "same_price_differentiation": 1,
+        "user_perception": 3,
+        "source_heat": 1,
+        "industry_value": 2,
+        "reportability": 2,
+        "weighted_score": 49
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 42,
+          "reason": "满足长时间娱乐和轻办公的基础性能、续航需求。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "参数组合对用户有用，但卖点不够独特。"
+        },
+        "industry_management": {
+          "score": 34,
+          "reason": "属于常规性能与电池规格组合，未形成新的季度判断。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "缺少可解释行业路线变化的机制。"
+        },
+        "terminal_company": {
+          "score": 27,
+          "reason": "同价位vivo Pad5c硬件接近且AI功能列表更完整，本候选未形成明确优势。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "同门产品替代性较强。"
+        },
+        "supply_chain_technology": {
+          "score": 42,
+          "reason": "在2699元平板中组合骁龙8s Gen 3、10000mAh电池和44W充电。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "技术成熟，供应链门槛有限。"
+        },
+        "report_editor": {
+          "score": 43,
+          "reason": "官方资料可支持核心事实；同价位vivo Pad5c硬件接近且AI功能列表更完整，本候选未形成明确优势。。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "容易写成普通新品短讯。"
+        },
+        "average_score": 37.6,
+        "score_spread": 16
+      },
+      "composite_score": 44.44,
+      "default_tier": "rejected",
+      "final_status": "rejected",
+      "review_triggers": [
+        "differentiation_not_established",
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    },
+    {
+      "highlight_id": "2026q3-july-04",
+      "direction": "入门手机基础体验",
+      "highlight_name": "1299元档6500mAh基础续航",
+      "brands": [
+        "iQOO"
+      ],
+      "models": [
+        "iQOO Z11i"
+      ],
+      "technical_mechanism": "骁龙4 Gen 2、6500mAh电池、15W充电和IP65构成入门机基础配置。",
+      "user_value": "为预算有限用户提供较长续航和基础防护。",
+      "horizontal_difference": "同为1299元的REDMI Note 17在电池、充电和主摄规格上更高，本候选没有建立横向优势。",
+      "vertical_newness": null,
+      "historical_relation": {
+        "label": "repeated",
+        "explanation": "属于常规入门规格升级，未呈现新的技术机制。"
+      },
+      "support": {
+        "independent_nominator_count": 0,
+        "nominators": []
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "iQOO iQOO Z11i 官方页面",
+          "url": "https://www.vivo.com.cn/vivo/param/iqooz11i",
+          "supported_claims": [
+            "骁龙4 Gen 2、6500mAh电池、15W充电和IP65构成入门机基础配置。"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 5,
+        "technical_innovation": 1,
+        "same_price_differentiation": 1,
+        "user_perception": 2,
+        "source_heat": 1,
+        "industry_value": 1,
+        "reportability": 2,
+        "weighted_score": 40
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 26,
+          "reason": "为预算有限用户提供较长续航和基础防护。 消费者侧评分重点放在场景是否直接可感知。",
+          "risk": "15W充电削弱大电池体验。"
+        },
+        "industry_management": {
+          "score": 27,
+          "reason": "属于常规入门规格升级，未呈现新的技术机制。 行业侧关注它能否形成可持续的技术或产品方向。",
+          "risk": "行业观察价值有限。"
+        },
+        "terminal_company": {
+          "score": 21,
+          "reason": "同为1299元的REDMI Note 17在电池、充电和主摄规格上更高，本候选没有建立横向优势。 企业侧关注定位是否清晰、是否可形成竞争区隔。",
+          "risk": "同价位竞争力不足。"
+        },
+        "supply_chain_technology": {
+          "score": 26,
+          "reason": "骁龙4 Gen 2、6500mAh电池、15W充电和IP65构成入门机基础配置。 供应链侧关注实现难度、成本、良率和扩散可能。",
+          "risk": "成熟方案难形成技术门槛。"
+        },
+        "report_editor": {
+          "score": 33,
+          "reason": "官方资料可支持核心事实；同为1299元的REDMI Note 17在电池、充电和主摄规格上更高，本候选没有建立横向优势。。编辑侧关注结论能否被证据完整支撑。",
+          "risk": "不宜作为季度亮点。"
+        },
+        "average_score": 26.6,
+        "score_spread": 12
+      },
+      "composite_score": 34.64,
+      "default_tier": "rejected",
+      "final_status": "rejected",
+      "review_triggers": [
+        "differentiation_not_established",
+        "previous_generation_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    }
+  ]
+}

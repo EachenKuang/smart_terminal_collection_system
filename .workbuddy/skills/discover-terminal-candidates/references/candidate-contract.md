@@ -20,3 +20,5 @@ AND official_url is China official evidence
 ```
 
 If a date cannot be confirmed, keep it `null`; do not infer a precise day from a month-level statement.
+
+For all brands present in the packaged China official-domain registry, `official_url` is checked against the brand host and allowed source roles. A registered host confirms source identity, but the referenced page must still state the relevant China event. Other brands remain eligible only with explicit human verification until the registry is extended.

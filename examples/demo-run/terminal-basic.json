@@ -46,7 +46,7 @@
       "store_url": "https://example.invalid/demo-phone/store",
       "supplement_url": "",
       "data_status": "confirmed",
-      "missing_fields": "wireless_charging_w",
+      "missing_fields": "supplement_url,wireless_charging_w",
       "source_note": "离线演示数据；无线充电功率未披露，保持空白。",
       "last_verified_at": "2026-08-01"
     }

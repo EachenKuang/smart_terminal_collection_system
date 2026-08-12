@@ -1,0 +1,45 @@
+{
+  "contract_version": "1.0",
+  "run_id": "cn_20260701_20260731_example",
+  "quarter": "2026Q3",
+  "cutoff_date": "2026-09-30",
+  "input_sha256": {
+    "terminal_basic": "replace_with_sha256",
+    "field_observations": "replace_with_sha256",
+    "export_manifest": "replace_with_sha256"
+  },
+  "candidates": [
+    {
+      "candidate_id": "2026q3-brand-model-01",
+      "product_id": "example_phone_cn",
+      "brand": "示例品牌",
+      "model": "示例机型",
+      "launch_date": "2026-08-01",
+      "price_range_cny": {
+        "min": 3999,
+        "max": 4999
+      },
+      "raw_selling_points": [
+        "示例原始卖点"
+      ],
+      "sources": [
+        {
+          "source_type": "official",
+          "title": "示例品牌官方产品页",
+          "url": "https://example.com/product",
+          "supported_claims": [
+            "示例技术规格"
+          ]
+        }
+      ],
+      "previous_generation_comparison": null,
+      "same_price_competitor_comparison": null,
+      "nominations": [
+        {
+          "nominator": "同事A",
+          "raw_text": "示例提报理由"
+        }
+      ]
+    }
+  ]
+}

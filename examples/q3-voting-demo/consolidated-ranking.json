@@ -1,0 +1,557 @@
+{
+  "contract_version": "1.0",
+  "quarter": "2026Q3",
+  "generated_at": "2026-08-12T17:31:47+08:00",
+  "round_weights": [
+    0.3,
+    0.3,
+    0.4
+  ],
+  "round_files": [
+    ".tmp/voting-capability-migration/examples/q3-voting-demo/round-1/voting-result.json",
+    ".tmp/voting-capability-migration/examples/q3-voting-demo/round-2/voting-result.json",
+    ".tmp/voting-capability-migration/examples/q3-voting-demo/round-3/voting-result.json"
+  ],
+  "results": [
+    {
+      "highlight_id": "2026q3-july-18",
+      "highlight_name": "楼层定位4.0与商场行为预测",
+      "models": [
+        "小天才电话手表 Z7 Pro"
+      ],
+      "round_scores": [
+        85.64,
+        84.52,
+        88.36
+      ],
+      "weighted_score": 86.392,
+      "mean_score": 86.173,
+      "score_spread": 3.84,
+      "round_statuses": [
+        "recommended",
+        "recommended",
+        "recommended"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "recommended",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 1
+    },
+    {
+      "highlight_id": "2026q3-july-16",
+      "highlight_name": "从场景记录到WorkBuddy任务执行的记忆闭环",
+      "models": [
+        "李未可 X-AI记忆眼镜"
+      ],
+      "round_scores": [
+        85.76,
+        84.24,
+        84.32
+      ],
+      "weighted_score": 84.728,
+      "mean_score": 84.773,
+      "score_spread": 1.52,
+      "round_statuses": [
+        "human_review",
+        "human_review",
+        "human_review"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "human_review",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 2
+    },
+    {
+      "highlight_id": "2026q3-july-12",
+      "highlight_name": "1000mAh大电池与腕上AI助理",
+      "models": [
+        "荣耀手表6 Plus 张雪机车联名款"
+      ],
+      "round_scores": [
+        84.04,
+        83.08,
+        85.96
+      ],
+      "weighted_score": 84.52,
+      "mean_score": 84.36,
+      "score_spread": 2.88,
+      "round_statuses": [
+        "recommended",
+        "recommended",
+        "recommended"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "recommended",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 3
+    },
+    {
+      "highlight_id": "2026q3-july-06",
+      "highlight_name": "1599元档9000mAh与IP69K耐用组合",
+      "models": [
+        "REDMI Note 17 Pro"
+      ],
+      "round_scores": [
+        82.24,
+        81.28,
+        81.84
+      ],
+      "weighted_score": 81.792,
+      "mean_score": 81.787,
+      "score_spread": 0.96,
+      "round_statuses": [
+        "recommended",
+        "recommended",
+        "recommended"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "recommended",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 4
+    },
+    {
+      "highlight_id": "2026q3-july-05",
+      "highlight_name": "1299元档8000mAh与45W快充下探",
+      "models": [
+        "REDMI Note 17"
+      ],
+      "round_scores": [
+        81.4,
+        80.68,
+        81.96
+      ],
+      "weighted_score": 81.408,
+      "mean_score": 81.347,
+      "score_spread": 1.28,
+      "round_statuses": [
+        "recommended",
+        "recommended",
+        "recommended"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "recommended",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 5
+    },
+    {
+      "highlight_id": "2026q3-july-17",
+      "highlight_name": "AI楼层定位与无网络定位",
+      "models": [
+        "REDMI 儿童电话手表 Pro"
+      ],
+      "round_scores": [
+        79.8,
+        79.4,
+        81.8
+      ],
+      "weighted_score": 80.48,
+      "mean_score": 80.333,
+      "score_spread": 2.4,
+      "round_statuses": [
+        "human_review",
+        "backup",
+        "recommended"
+      ],
+      "status_consistent": false,
+      "official_verified_all_rounds": true,
+      "final_status": "human_review",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 6
+    },
+    {
+      "highlight_id": "2026q3-july-15",
+      "highlight_name": "音频无感记录与长期个人知识库",
+      "models": [
+        "Moonix AI眼镜标准版"
+      ],
+      "round_scores": [
+        81.68,
+        79.84,
+        79.28
+      ],
+      "weighted_score": 80.168,
+      "mean_score": 80.267,
+      "score_spread": 2.4,
+      "round_statuses": [
+        "human_review",
+        "human_review",
+        "human_review"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "human_review",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 7
+    },
+    {
+      "highlight_id": "2026q3-july-14",
+      "highlight_name": "IP69K、10ATM与EN13319专业防护",
+      "models": [
+        "Samsung Galaxy Watch Ultra2"
+      ],
+      "round_scores": [
+        81.24,
+        80.36,
+        77.88
+      ],
+      "weighted_score": 79.632,
+      "mean_score": 79.827,
+      "score_spread": 3.36,
+      "round_statuses": [
+        "watch",
+        "watch",
+        "watch"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "watch",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 8
+    },
+    {
+      "highlight_id": "2026q3-july-08",
+      "highlight_name": "215g大折叠中的200MP主摄",
+      "models": [
+        "Samsung Galaxy Z Fold8 Ultra"
+      ],
+      "round_scores": [
+        79.2,
+        78.24,
+        75.52
+      ],
+      "weighted_score": 77.44,
+      "mean_score": 77.653,
+      "score_spread": 3.68,
+      "round_statuses": [
+        "watch",
+        "watch",
+        "watch"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "watch",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 9
+    },
+    {
+      "highlight_id": "2026q3-july-02",
+      "highlight_name": "同价位平板中的AI学习办公组合",
+      "models": [
+        "vivo Pad5c"
+      ],
+      "round_scores": [
+        72.32,
+        72.48,
+        72.48
+      ],
+      "weighted_score": 72.432,
+      "mean_score": 72.427,
+      "score_spread": 0.16,
+      "round_statuses": [
+        "backup",
+        "backup",
+        "backup"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "backup",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 10
+    },
+    {
+      "highlight_id": "2026q3-july-01",
+      "highlight_name": "7000mAh大折叠的轻薄续航平衡",
+      "models": [
+        "vivo X Fold6"
+      ],
+      "round_scores": [
+        73.36,
+        74.24,
+        68.64
+      ],
+      "weighted_score": 71.736,
+      "mean_score": 72.08,
+      "score_spread": 5.6,
+      "round_statuses": [
+        "watch",
+        "watch",
+        "watch"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "watch",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 11
+    },
+    {
+      "highlight_id": "2026q3-july-07",
+      "highlight_name": "8000mAh与80W快充的中端组合",
+      "models": [
+        "OPPO K15"
+      ],
+      "round_scores": [
+        72.04,
+        71.16,
+        67.0
+      ],
+      "weighted_score": 69.76,
+      "mean_score": 70.067,
+      "score_spread": 5.04,
+      "round_statuses": [
+        "watch",
+        "watch",
+        "watch"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "watch",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 12
+    },
+    {
+      "highlight_id": "2026q3-july-11",
+      "highlight_name": "独立Hi-Fi DAC与AI翻译组合",
+      "models": [
+        "vivo TWS 5 Pro"
+      ],
+      "round_scores": [
+        69.76,
+        68.4,
+        61.36
+      ],
+      "weighted_score": 65.992,
+      "mean_score": 66.507,
+      "score_spread": 8.4,
+      "round_statuses": [
+        "human_review",
+        "human_review",
+        "human_review"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "human_review",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 13
+    },
+    {
+      "highlight_id": "2026q3-july-10",
+      "highlight_name": "4.1英寸120Hz外屏与AI拍摄联动",
+      "models": [
+        "Samsung Galaxy Z Flip8"
+      ],
+      "round_scores": [
+        67.52,
+        66.64,
+        62.16
+      ],
+      "weighted_score": 65.112,
+      "mean_score": 65.44,
+      "score_spread": 5.36,
+      "round_statuses": [
+        "watch",
+        "watch",
+        "watch"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "watch",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 14
+    },
+    {
+      "highlight_id": "2026q3-july-13",
+      "highlight_name": "Wear Elite平台与Galaxy AI健康交互",
+      "models": [
+        "Samsung Galaxy Watch9"
+      ],
+      "round_scores": [
+        66.6,
+        65.8,
+        61.0
+      ],
+      "weighted_score": 64.12,
+      "mean_score": 64.467,
+      "score_spread": 5.6,
+      "round_statuses": [
+        "watch",
+        "watch",
+        "watch"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "watch",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 15
+    },
+    {
+      "highlight_id": "2026q3-july-09",
+      "highlight_name": "第五代骁龙平台与Galaxy AI组合",
+      "models": [
+        "Samsung Galaxy Z Fold8"
+      ],
+      "round_scores": [
+        59.84,
+        58.88,
+        51.52
+      ],
+      "weighted_score": 56.224,
+      "mean_score": 56.747,
+      "score_spread": 8.32,
+      "round_statuses": [
+        "rejected",
+        "rejected",
+        "rejected"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "rejected",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 16
+    },
+    {
+      "highlight_id": "2026q3-july-03",
+      "highlight_name": "骁龙8s Gen 3与10000mAh的性能续航组合",
+      "models": [
+        "iQOO Pad5c"
+      ],
+      "round_scores": [
+        51.64,
+        50.92,
+        44.44
+      ],
+      "weighted_score": 48.544,
+      "mean_score": 49.0,
+      "score_spread": 7.2,
+      "round_statuses": [
+        "rejected",
+        "rejected",
+        "rejected"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "rejected",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 17
+    },
+    {
+      "highlight_id": "2026q3-july-04",
+      "highlight_name": "1299元档6500mAh基础续航",
+      "models": [
+        "iQOO Z11i"
+      ],
+      "round_scores": [
+        42.24,
+        42.72,
+        34.64
+      ],
+      "weighted_score": 39.344,
+      "mean_score": 39.867,
+      "score_spread": 8.08,
+      "round_statuses": [
+        "rejected",
+        "rejected",
+        "rejected"
+      ],
+      "status_consistent": true,
+      "official_verified_all_rounds": true,
+      "final_status": "rejected",
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      },
+      "rank": 18
+    }
+  ]
+}

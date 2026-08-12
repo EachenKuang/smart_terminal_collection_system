@@ -4,8 +4,10 @@
 
 历史材料只用于判断延续、演进和新增，不把上一季度高票方向自动复制到本季度。读取仓库中的原始资料：
 
-- `docs/source-materials/quarterly-hotspots/2026Q1热点推荐汇总及分析_0414.docx`
-- `docs/source-materials/quarterly-hotspots/2026年第二季度移动智能终端热点提报情况简要汇总.docx`
+- `reference-data/quarterly-hotspots/2026Q1热点推荐汇总及分析_0414.docx`
+- `reference-data/quarterly-hotspots/2026年第二季度移动智能终端热点提报情况简要汇总.docx`
+
+WorkBuddy需要直接读取文本时，优先使用同目录下对应的 `.extracted.txt`；原始 `.docx` 用于人工追溯。
 
 同一人对同一归一化方向最多计一次独立支持。提报条数与支持人数分开记录。
 

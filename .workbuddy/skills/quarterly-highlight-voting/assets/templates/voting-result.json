@@ -1,0 +1,103 @@
+{
+  "contract_version": "1.0",
+  "run_id": "cn_20260701_20260731_example",
+  "round_number": 1,
+  "candidate_input_sha256": "replace_with_sha256",
+  "quarter": "2026Q3",
+  "method_version": "quarterly-highlight-voting-v1",
+  "summary": {
+    "raw_nomination_count": 1,
+    "normalized_candidate_count": 1,
+    "recommended_count": 0,
+    "human_review_count": 1
+  },
+  "results": [
+    {
+      "highlight_id": "2026q3-example-01",
+      "direction": "示例方向",
+      "highlight_name": "示例亮点",
+      "brands": [
+        "示例品牌"
+      ],
+      "models": [
+        "示例机型"
+      ],
+      "technical_mechanism": "示例技术机制",
+      "user_value": "示例用户价值",
+      "horizontal_difference": null,
+      "vertical_newness": "相较上一代的示例变化",
+      "historical_relation": {
+        "label": "evolved",
+        "explanation": "在历史方向上形成了新的用户场景"
+      },
+      "support": {
+        "independent_nominator_count": 1,
+        "nominators": [
+          "同事A"
+        ]
+      },
+      "evidence": [
+        {
+          "source_type": "official",
+          "title": "示例品牌官方产品页",
+          "url": "https://example.com/product",
+          "supported_claims": [
+            "示例技术规格"
+          ],
+          "status": "verified"
+        }
+      ],
+      "rule_scores": {
+        "official_credibility": 3,
+        "technical_innovation": 4,
+        "same_price_differentiation": 0,
+        "user_perception": 3,
+        "source_heat": 1,
+        "industry_value": 3,
+        "reportability": 2,
+        "weighted_score": 47
+      },
+      "role_votes": {
+        "consumer": {
+          "score": 62,
+          "reason": "用户价值明确，但缺少同价位比较。",
+          "risk": "实际体验尚未验证。"
+        },
+        "industry_management": {
+          "score": 68,
+          "reason": "存在技术演进价值。",
+          "risk": "行业扩散范围尚不清晰。"
+        },
+        "terminal_company": {
+          "score": 65,
+          "reason": "具备一定产品差异。",
+          "risk": "竞争壁垒可能有限。"
+        },
+        "supply_chain_technology": {
+          "score": 64,
+          "reason": "技术路径可行。",
+          "risk": "量产成本未知。"
+        },
+        "report_editor": {
+          "score": 55,
+          "reason": "具备基本叙事线。",
+          "risk": "关键对比证据缺失。"
+        },
+        "average_score": 62.8,
+        "score_spread": 13
+      },
+      "composite_score": 53.32,
+      "default_tier": "rejected",
+      "final_status": "human_review",
+      "review_triggers": [
+        "same_price_comparison_missing"
+      ],
+      "human_decision": {
+        "decision": null,
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null
+      }
+    }
+  ]
+}

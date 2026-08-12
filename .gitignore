@@ -26,3 +26,5 @@ examples/demo-run/output/*.xlsx
 examples/demo-run/validation.json
 examples/demo-run/candidate-approval.json
 examples/demo-run/run-state.json
+examples/demo-run/export-manifest.json
+examples/q3-voting-demo/output/

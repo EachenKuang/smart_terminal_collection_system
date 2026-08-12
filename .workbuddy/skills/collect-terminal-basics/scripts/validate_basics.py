@@ -15,9 +15,16 @@ from typing import Any
 from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
 
+from official_domains import load_registry, official_url_match
+
 
 NS = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 OFFICIAL_SOURCE_TYPES = {"official_product_page", "official_store", "official_launch"}
+OFFICIAL_SOURCE_ROLES = {
+    "official_product_page": {"product"},
+    "official_store": {"store"},
+    "official_launch": {"launch"},
+}
 ALLOWED_SOURCE_TYPES = OFFICIAL_SOURCE_TYPES | {"trusted_secondary", "human_input"}
 ALLOWED_OBSERVATION_STATUSES = {"supports", "conflicts", "superseded", "unverified"}
 HIGH_RISK_EVIDENCE_FIELDS = {
@@ -52,6 +59,15 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
     with path.open("w", encoding="utf-8") as handle:
         json.dump(payload, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
+
+
+def file_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def canonical_hash(payload: Any) -> str:
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 def col_number(reference: str) -> int:
@@ -150,38 +166,109 @@ def validate_timestamp(value: Any) -> bool:
         return False
 
 
+def evidence_value_matches(record_value: Any, observation_value: Any) -> bool:
+    if isinstance(record_value, bool) or isinstance(observation_value, bool):
+        return record_value == observation_value
+    if isinstance(record_value, (int, float)) and isinstance(observation_value, (int, float)):
+        return abs(float(record_value) - float(observation_value)) < 1e-9
+    return str(record_value).strip() == str(observation_value).strip()
+
+
+def parse_missing_fields(value: Any) -> set[str]:
+    if value is None or value == "":
+        return set()
+    if isinstance(value, list):
+        return {str(item).strip() for item in value if str(item).strip()}
+    return {item.strip() for item in str(value).split(",") if item.strip()}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("basic", type=Path, help="terminal-basic.json")
     parser.add_argument("observations", type=Path, help="field-observations.json")
     parser.add_argument("--approval", type=Path, required=True, help="candidate-approval.json")
-    parser.add_argument("--candidate-list", type=Path, help="candidate-list.json for approval-hash verification")
+    parser.add_argument("--candidate-list", type=Path, required=True, help="candidate-list.json for approval-hash verification")
     parser.add_argument(
         "--template",
         type=Path,
         default=Path(__file__).resolve().parents[1] / "assets" / "cn_terminal_basic_template.xlsx",
     )
+    parser.add_argument(
+        "--official-domains",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "assets" / "official-domains-cn.json",
+        help="Curated China official-domain registry",
+    )
     parser.add_argument("--output", type=Path, help="Write validation.json")
     args = parser.parse_args()
+
+    run_dir = args.basic.resolve().parent
+    state_path = run_dir / "run-state.json"
+    if state_path.is_file() and (args.output is None or args.output.resolve() != run_dir / "validation.json"):
+        raise SystemExit("Managed runs must write validation to <run-dir>/validation.json")
 
     basic = load_json(args.basic)
     observations_payload = load_json(args.observations)
     approval = load_json(args.approval)
+    candidate_list = load_json(args.candidate_list)
+    official_domains = load_registry(args.official_domains)
     fields, rules = read_contract(args.template)
     field_map = {field["key"]: field for field in fields}
     field_keys = set(field_map)
     errors: list[dict[str, str]] = []
     warnings: list[dict[str, str]] = []
 
-    if args.candidate_list:
-        actual_hash = hashlib.sha256(args.candidate_list.read_bytes()).hexdigest()
-        if actual_hash != approval.get("candidate_list_sha256"):
-            errors.append({"code": "STALE_APPROVAL", "message": "candidate-list.json changed after approval"})
+    run_id = basic.get("run_id")
+    if not run_id:
+        errors.append({"code": "MISSING_RUN_ID", "message": "terminal-basic.json requires run_id"})
+    run_artifacts = {
+        "field-observations.json": observations_payload,
+        "candidate-approval.json": approval,
+    }
+    run_artifacts["candidate-list.json"] = candidate_list
+    for name, payload in run_artifacts.items():
+        if payload.get("run_id") != run_id:
+            errors.append({"code": "RUN_ID_MISMATCH", "message": f"{name} run_id does not match terminal-basic.json"})
+
+    actual_hash = file_hash(args.candidate_list)
+    if actual_hash != approval.get("candidate_list_sha256"):
+        errors.append({"code": "STALE_APPROVAL", "message": "candidate-list.json changed after approval"})
 
     approved = set(approval.get("approved_candidate_ids", []))
+    rejected = set(approval.get("rejected_candidate_ids", []))
+    formal_ids = {
+        item.get("candidate_id")
+        for item in candidate_list.get("candidates", [])
+        if item.get("candidate_id") and item.get("inclusion_status", "formal") in {"formal", "included"}
+    }
+    if not approved:
+        errors.append({"code": "EMPTY_APPROVAL", "message": "candidate approval must include at least one formal candidate"})
+    if approved & rejected or approved | rejected != formal_ids:
+        errors.append(
+            {
+                "code": "INVALID_APPROVAL_SCOPE",
+                "message": "approved and rejected IDs must exactly partition the candidate-list formal pool",
+            }
+        )
+    reviewer = str(approval.get("reviewer") or "").strip()
+    if not reviewer:
+        errors.append({"code": "MISSING_REVIEWER", "message": "candidate approval requires a named reviewer"})
+    if not validate_timestamp(approval.get("approved_at")):
+        errors.append({"code": "INVALID_APPROVED_AT", "message": "candidate approval approved_at must be an ISO timestamp"})
+    approval_core = {
+        "run_id": approval.get("run_id"),
+        "candidate_list_sha256": approval.get("candidate_list_sha256"),
+        "approved_candidate_ids": sorted(approved),
+        "rejected_candidate_ids": sorted(rejected),
+        "reviewer": reviewer,
+    }
+    expected_approval_id = f"approval_{canonical_hash(approval_core)[:12]}"
+    if approval.get("approval_id") != expected_approval_id:
+        errors.append({"code": "INVALID_APPROVAL_ID", "message": "candidate approval ID does not match its signed fields"})
     records = basic.get("records", [])
     if not isinstance(records, list):
         raise SystemExit("terminal-basic.json records must be a list")
+    records_by_id = {record.get("product_id"): record for record in records if record.get("product_id")}
 
     product_ids: set[str] = set()
     for index, record in enumerate(records, start=1):
@@ -200,6 +287,7 @@ def main() -> int:
             warnings.append({"code": "EXTRA_KEYS", "message": f"{product_id}: ignored extra keys {', '.join(extra_keys)}"})
 
         category = enum_key(record.get("category"))
+        data_status = enum_key(record.get("data_status"))
         if category not in rules:
             errors.append({"code": "INVALID_CATEGORY", "message": f"{product_id}: invalid category {record.get('category')!r}"})
             category_rules: dict[str, str] = {}
@@ -210,10 +298,34 @@ def main() -> int:
             value = record.get(key)
             if not value_type_ok(value, field["type"]):
                 errors.append({"code": "INVALID_TYPE", "message": f"{product_id}.{key}: expected {field['type']}, got {value!r}"})
-            if category_rules.get(key) == "R" and is_blank(value):
-                errors.append({"code": "REQUIRED_BLANK", "message": f"{product_id}.{key}: required by {category} rule"})
+            rule = category_rules.get(key)
+            if rule == "R" and is_blank(value):
+                issue = {"code": "REQUIRED_BLANK", "message": f"{product_id}.{key}: required by {category} rule"}
+                if data_status in {"draft", "needs_review"}:
+                    issue["code"] = "REQUIRED_UNDISCLOSED"
+                    warnings.append(issue)
+                else:
+                    errors.append(issue)
+            if rule == "N" and not is_blank(value):
+                errors.append({"code": "NOT_APPLICABLE_VALUE", "message": f"{product_id}.{key}: must be blank for {category}"})
             if key in ENUMS and not is_blank(value) and enum_key(value) not in ENUMS[key]:
                 errors.append({"code": "INVALID_ENUM", "message": f"{product_id}.{key}: unsupported enum {value!r}"})
+
+        derived_missing = {
+            key
+            for key in field_keys
+            if key != "missing_fields" and category_rules.get(key) != "N" and is_blank(record.get(key))
+        }
+        declared_missing = parse_missing_fields(record.get("missing_fields"))
+        if declared_missing != derived_missing:
+            missing = sorted(derived_missing - declared_missing)
+            stale = sorted(declared_missing - derived_missing)
+            details = []
+            if missing:
+                details.append(f"missing declarations: {', '.join(missing)}")
+            if stale:
+                details.append(f"stale declarations: {', '.join(stale)}")
+            errors.append({"code": "MISSING_FIELDS_MISMATCH", "message": f"{product_id}.missing_fields is derived; {'; '.join(details)}"})
 
         placeholder_fields = [
             key for key in field_keys
@@ -246,9 +358,33 @@ def main() -> int:
             errors.append({"code": "INVALID_OBSERVATION_STATUS", "message": f"{prefix}: invalid status"})
         if not validate_timestamp(item.get("retrieved_at")):
             errors.append({"code": "INVALID_RETRIEVED_AT", "message": f"{prefix}: retrieved_at must be ISO timestamp"})
-        if product_id and field_key:
+        record = records_by_id.get(product_id)
+        domain_match = None
+        if source_type in OFFICIAL_SOURCE_TYPES and record is not None:
+            domain_match = official_url_match(
+                official_domains,
+                record.get("brand"),
+                item.get("source_url"),
+                OFFICIAL_SOURCE_ROLES[source_type],
+            )
+            if domain_match is False:
+                errors.append(
+                    {
+                        "code": "UNREGISTERED_OFFICIAL_DOMAIN",
+                        "message": f"{prefix}: source_url is not registered for brand {record.get('brand')!r} and source type {source_type}",
+                    }
+                )
+        supports_current_value = (
+            item.get("status") == "supports"
+            and record is not None
+            and field_key in field_keys
+            and not is_blank(record.get(field_key))
+            and not is_blank(item.get("value"))
+            and evidence_value_matches(record.get(field_key), item.get("value"))
+        )
+        if supports_current_value and product_id and field_key:
             evidence_pairs.add((product_id, field_key))
-        if source_type in OFFICIAL_SOURCE_TYPES and product_id:
+        if supports_current_value and source_type in OFFICIAL_SOURCE_TYPES and product_id and domain_match is not False:
             official_products.add(product_id)
 
     for record in records:
@@ -257,11 +393,15 @@ def main() -> int:
             errors.append({"code": "NO_OFFICIAL_EVIDENCE", "message": f"{product_id}: no official evidence observation"})
         for key in HIGH_RISK_EVIDENCE_FIELDS:
             if not is_blank(record.get(key)) and (product_id, key) not in evidence_pairs:
-                warnings.append({"code": "EVIDENCE_GAP", "message": f"{product_id}.{key}: populated without a field observation"})
+                issue = {"code": "EVIDENCE_GAP", "message": f"{product_id}.{key}: populated without matching supports evidence"}
+                if enum_key(record.get("data_status")) == "confirmed":
+                    errors.append(issue)
+                else:
+                    warnings.append(issue)
 
     result = {
         "contract_version": "1.0",
-        "run_id": basic.get("run_id"),
+        "run_id": run_id,
         "status": "valid" if not errors else "invalid",
         "record_count": len(records),
         "approved_count": len(approved),
@@ -270,11 +410,41 @@ def main() -> int:
         "warning_count": len(warnings),
         "errors": errors,
         "warnings": warnings,
+        "input_sha256": {
+            "terminal_basic": file_hash(args.basic),
+            "field_observations": file_hash(args.observations),
+            "candidate_approval": file_hash(args.approval),
+            "candidate_list": file_hash(args.candidate_list),
+            "template": file_hash(args.template),
+            "official_domains": file_hash(args.official_domains),
+        },
+        "official_domains_verified_at": official_domains.get("verified_at"),
     }
     if args.output:
         write_json(args.output, result)
+    if state_path.is_file():
+        state = load_json(state_path)
+        if state.get("run_id") != run_id:
+            result["errors"].append({"code": "RUN_ID_MISMATCH", "message": "run-state.json run_id does not match terminal-basic.json"})
+            result["error_count"] = len(result["errors"])
+            result["status"] = "invalid"
+            if args.output:
+                write_json(args.output, result)
+        elif state.get("phase") in {"approved", "collecting", "validated", "exported"}:
+            state.update(
+                {
+                    "phase": "validated" if result["status"] == "valid" else "collecting",
+                    "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                    "next_action": (
+                        "Export the validated Basic records."
+                        if result["status"] == "valid"
+                        else "Resolve validation errors, then validate again."
+                    ),
+                }
+            )
+            write_json(state_path, state)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 1 if errors else 0
+    return 1 if result["errors"] else 0
 
 
 if __name__ == "__main__":

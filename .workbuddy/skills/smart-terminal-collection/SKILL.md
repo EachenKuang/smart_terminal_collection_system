@@ -12,7 +12,7 @@ Run the workflow as two explicit stages. Never pass the candidate approval gate 
 1. Confirm or infer `start_date`, `end_date`, market, and categories. Dates are inclusive; default market is `CN`; default categories are smartphone, tablet, watch, glasses, and earbuds.
 2. Initialize a run with `scripts/workflow.py init`.
 3. Invoke `$discover-terminal-candidates` and write `candidate-list.json` inside the run directory.
-4. Validate the candidate file with the discovery Skill script.
+4. Validate the candidate file with the discovery Skill script. Approval runs this validation again and rejects mismatched `run_id` or dates.
 5. Present the formal pool and observation pool. Stop and ask the user to approve, remove, merge, or add candidates.
 
 Do not start 45-field collection before `candidate-approval.json` exists.
@@ -21,9 +21,20 @@ Do not start 45-field collection before `candidate-approval.json` exists.
 
 1. Record approval with `scripts/workflow.py approve`; use only approved IDs.
 2. Invoke `$collect-terminal-basics`. Require `terminal-basic.json`, `field-observations.json`, and `validation.json`.
-3. Resolve validation errors. Warnings may remain only when they are explicit and visible to the user.
-4. Invoke `$export-terminal-basic-excel` and produce the six-sheet workbook.
+3. Resolve validation errors. Draft records may retain explicit `REQUIRED_UNDISCLOSED` warnings; confirmed records may not leave required fields blank.
+4. Invoke `$export-terminal-basic-excel` with the current `validation.json`. It must produce the six-sheet workbook and `export-manifest.json`.
 5. Report counts: formal candidates, approved candidates, exported records, validation errors/warnings, and unresolved observation-pool items.
+
+## Stage 3: optional quarterly highlight voting
+
+Only start this stage when the user explicitly asks for quarterly highlights or voting and Stage 2 artifacts already exist.
+
+1. Initialize the voting directory with `scripts/workflow.py start-voting`. This refuses stale inputs, invalid validation, changed Excel files, or a non-exported workflow state.
+2. Invoke `$quarterly-highlight-voting` using the approved Basic records, field evidence, Q1/Q2 calibration material, and any supplied industry or financial context.
+3. Default to one round. Use three rounds only for stability testing; the third round must be blind to earlier role scores.
+4. Validate every `voting-result.json`. For three rounds, build `consolidated-ranking.json` with 30%/30%/40% weights.
+5. Bind `human-approval.json` to the current ranking hash, then run `scripts/workflow.py await-voting-approval` and stop.
+6. After a named reviewer completes every decision and reason, set the approval status to `approved` and run `scripts/workflow.py complete`. Do not convert the system recommendation into a final quarterly conclusion implicitly.
 
 ## Non-negotiable rules
 
@@ -32,5 +43,7 @@ Do not start 45-field collection before `candidate-approval.json` exists.
 - Keep missing or undisclosed values blank. Do not invent values or write placeholders such as `unknown` or `N/A`.
 - One record represents one main product model. Merge color/storage variants unless they have independent hardware, model identity, or China launch events.
 - Keep JSON and evidence artifacts as the source of truth; Excel is the delivery and review view.
+- Do not edit approved or validated artifacts in place. Re-run approval, validation, and export after an input changes; hashes bind each downstream artifact to its inputs.
+- Product parameters are only part of voting context. Keep industry reports, financial context, role opinions, and official product facts in separate fields.
 
 Read [workflow-contracts.md](references/workflow-contracts.md) when creating or repairing run files.

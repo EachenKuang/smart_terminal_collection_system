@@ -4,13 +4,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
 import sys
 import tempfile
 import zipfile
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 import xml.etree.ElementTree as ET
@@ -63,6 +64,24 @@ ENUM_DISPLAY = {
 def load_json(path: Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+
+
+def file_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def manifest_path_value(path: Path, run_dir: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(run_dir.resolve()))
+    except ValueError:
+        return str(path.resolve())
 
 
 def qname(local: str) -> str:
@@ -268,16 +287,19 @@ def patch_workbook(workbook_xml: bytes) -> bytes:
 
 
 def main() -> int:
+    if sys.version_info < (3, 9):
+        raise SystemExit("Python 3.9 or newer is required for deterministic Excel export")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("basic", type=Path, help="terminal-basic.json")
     parser.add_argument("--reviews", type=Path, help="Optional field-reviews.json")
-    parser.add_argument("--validation", type=Path, help="Optional validation.json; export refuses nonzero errors")
+    parser.add_argument("--validation", type=Path, required=True, help="Current validation.json with status=valid")
     parser.add_argument(
         "--template",
         type=Path,
         default=Path(__file__).resolve().parents[1] / "assets" / "cn_terminal_basic_template.xlsx",
     )
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, help="Defaults to export-manifest.json beside terminal-basic.json")
     args = parser.parse_args()
 
     payload = load_json(args.basic)
@@ -286,10 +308,41 @@ def main() -> int:
         raise SystemExit("terminal-basic.json records must be a list")
     if len(records) > MAX_RECORDS:
         raise SystemExit(f"A workbook supports at most {MAX_RECORDS} products")
-    if args.validation:
-        validation = load_json(args.validation)
-        if validation.get("error_count", len(validation.get("errors", []))) != 0:
-            raise SystemExit("Refusing export: validation.json contains errors")
+    validation = load_json(args.validation)
+    if validation.get("status") != "valid" or validation.get("error_count", len(validation.get("errors", []))) != 0:
+        raise SystemExit("Refusing export: validation.json must have status=valid and zero errors")
+    if validation.get("run_id") != payload.get("run_id"):
+        raise SystemExit("Refusing export: validation.json run_id does not match terminal-basic.json")
+    validation_inputs = validation.get("input_sha256") or {}
+    if validation_inputs.get("terminal_basic") != file_hash(args.basic):
+        raise SystemExit("Refusing export: terminal-basic.json changed after validation")
+    if validation_inputs.get("template") != file_hash(args.template):
+        raise SystemExit("Refusing export: Excel template changed after validation")
+
+    run_dir = args.basic.resolve().parent
+    bound_inputs = {
+        "field_observations": run_dir / "field-observations.json",
+        "candidate_approval": run_dir / "candidate-approval.json",
+        "candidate_list": run_dir / "candidate-list.json",
+    }
+    for name, path in bound_inputs.items():
+        expected = validation_inputs.get(name)
+        if not path.is_file() or expected != file_hash(path):
+            raise SystemExit(f"Refusing export: {path.name} is missing or changed after validation")
+    state_path = run_dir / "run-state.json"
+    state = load_json(state_path) if state_path.is_file() else None
+    if state is not None:
+        if state.get("run_id") != payload.get("run_id"):
+            raise SystemExit("Refusing export: run-state.json has a different run_id")
+        if state.get("phase") not in {"validated", "exported"}:
+            raise SystemExit(f"Refusing export from workflow phase {state.get('phase')!r}")
+        expected_manifest = run_dir / "export-manifest.json"
+        if args.manifest is not None and args.manifest.resolve() != expected_manifest:
+            raise SystemExit("Managed runs must write <run-dir>/export-manifest.json")
+        try:
+            args.output.resolve().relative_to(run_dir)
+        except ValueError as exc:
+            raise SystemExit("Managed runs must write the Excel file inside the run directory") from exc
     review_tasks = load_json(args.reviews).get("review_tasks", []) if args.reviews else []
 
     with zipfile.ZipFile(args.template) as source:
@@ -312,7 +365,58 @@ def main() -> int:
             if temporary_path.exists():
                 temporary_path.unlink()
 
-    print(json.dumps({"status": "exported", "records": len(records), "review_tasks": len(review_tasks), "output": str(args.output.resolve())}, ensure_ascii=False))
+    manifest_path = args.manifest or run_dir / "export-manifest.json"
+    manifest = {
+        "contract_version": "1.0",
+        "run_id": payload.get("run_id"),
+        "status": "exported",
+        "exported_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "record_count": len(records),
+        "warning_count": validation.get("warning_count", len(validation.get("warnings", []))),
+        "artifacts": {
+            "terminal_basic": {"path": manifest_path_value(args.basic, run_dir), "sha256": file_hash(args.basic)},
+            "field_observations": {
+                "path": manifest_path_value(bound_inputs["field_observations"], run_dir),
+                "sha256": file_hash(bound_inputs["field_observations"]),
+            },
+            "candidate_approval": {
+                "path": manifest_path_value(bound_inputs["candidate_approval"], run_dir),
+                "sha256": file_hash(bound_inputs["candidate_approval"]),
+            },
+            "candidate_list": {
+                "path": manifest_path_value(bound_inputs["candidate_list"], run_dir),
+                "sha256": file_hash(bound_inputs["candidate_list"]),
+            },
+            "validation": {"path": manifest_path_value(args.validation, run_dir), "sha256": file_hash(args.validation)},
+            "excel": {"path": manifest_path_value(args.output, run_dir), "sha256": file_hash(args.output)},
+            "template": {"path": manifest_path_value(args.template, run_dir), "sha256": file_hash(args.template)},
+        },
+    }
+    write_json(manifest_path, manifest)
+
+    if state is not None:
+        state.update(
+            {
+                "phase": "exported",
+                "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                "next_action": "Deliver the Excel workbook or explicitly start quarterly highlight voting.",
+            }
+        )
+        write_json(state_path, state)
+
+    print(
+        json.dumps(
+            {
+                "status": "exported",
+                "records": len(records),
+                "review_tasks": len(review_tasks),
+                "warnings": manifest["warning_count"],
+                "output": str(args.output.resolve()),
+                "manifest": str(manifest_path.resolve()),
+            },
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 

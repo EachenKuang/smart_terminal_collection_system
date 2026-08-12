@@ -1,4 +1,8 @@
 {
+  "contract_version": "1.0",
+  "run_id": "cn_20260701_20260731_example",
+  "round_number": 1,
+  "candidate_input_sha256": "replace_with_sha256",
   "quarter": "2026Q3",
   "method_version": "quarterly-highlight-voting-v1",
   "summary": {

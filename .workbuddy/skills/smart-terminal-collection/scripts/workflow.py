@@ -6,6 +6,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+import re
+import subprocess
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -14,6 +17,18 @@ from typing import Any
 
 SUPPORTED_CATEGORIES = {"smartphone", "tablet", "watch", "glasses", "earbuds"}
 FORMAL_STATUSES = {"formal", "included"}
+ALLOWED_PHASES = {
+    "candidate_discovery",
+    "awaiting_approval",
+    "approved",
+    "collecting",
+    "validated",
+    "exported",
+    "voting",
+    "awaiting_human_approval",
+    "completed",
+}
+HUMAN_FINAL_DECISIONS = {"recommended", "backup", "watch", "rejected", "vacant"}
 
 
 def now_iso() -> str:
@@ -41,6 +56,89 @@ def file_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def load_state(run_dir: Path) -> dict[str, Any]:
+    state_path = run_dir / "run-state.json"
+    if not state_path.is_file():
+        raise SystemExit(f"No run-state.json found in {run_dir}")
+    state = load_json(state_path)
+    phase = state.get("phase")
+    if phase not in ALLOWED_PHASES:
+        raise SystemExit(f"Unsupported workflow phase: {phase!r}")
+    return state
+
+
+def require_phase(run_dir: Path, allowed: set[str], action: str) -> dict[str, Any]:
+    state = load_state(run_dir)
+    if state["phase"] not in allowed:
+        choices = ", ".join(sorted(allowed))
+        raise SystemExit(f"Cannot {action} from phase {state['phase']!r}; expected one of: {choices}")
+    return state
+
+
+def require_same_run_id(expected: str, artifacts: dict[str, dict[str, Any]]) -> None:
+    mismatches = [name for name, payload in artifacts.items() if payload.get("run_id") != expected]
+    if mismatches:
+        detail = ", ".join(f"{name}={artifacts[name].get('run_id')!r}" for name in mismatches)
+        raise SystemExit(f"run_id mismatch; expected {expected!r}: {detail}")
+
+
+def voting_ranking_path(run_dir: Path, voting_request: dict[str, Any]) -> Path:
+    rounds = voting_request.get("rounds")
+    if rounds not in {1, 3}:
+        raise SystemExit("voting-request.json rounds must be 1 or 3")
+    return run_dir / ("voting/round-1/voting-result.json" if rounds == 1 else "voting/consolidated-ranking.json")
+
+
+def validate_human_decision_scope(approval: dict[str, Any], ranking: dict[str, Any]) -> None:
+    ranked = {item.get("highlight_id"): item.get("final_status") for item in ranking.get("results", [])}
+    decisions = approval.get("decisions") or []
+    decision_ids = [item.get("highlight_id") for item in decisions]
+    if not ranked or len(decision_ids) != len(set(decision_ids)) or set(decision_ids) != set(ranked):
+        raise SystemExit("human-approval.json decisions must match the current ranking exactly")
+    mismatched = [
+        item.get("highlight_id")
+        for item in decisions
+        if item.get("system_recommendation") != ranked.get(item.get("highlight_id"))
+    ]
+    if mismatched:
+        raise SystemExit(f"System recommendations are stale for: {', '.join(mismatched)}")
+
+
+def validate_consolidated_ranking(ranking: dict[str, Any], round_payloads: list[dict[str, Any]]) -> None:
+    weights = ranking.get("round_weights")
+    if (
+        not isinstance(weights, list)
+        or len(weights) != 3
+        or not all(isinstance(value, (int, float)) and value >= 0 for value in weights)
+        or not math.isclose(sum(weights), 1.0, abs_tol=1e-9)
+    ):
+        raise SystemExit("consolidated-ranking.json requires three weights summing to 1")
+    round_maps = [{item.get("highlight_id"): item for item in payload.get("results", [])} for payload in round_payloads]
+    ids = set(round_maps[0])
+    if any(set(mapping) != ids for mapping in round_maps[1:]):
+        raise SystemExit("Voting round candidate IDs are inconsistent")
+    for key in ["run_id", "quarter", "cutoff_date", "candidate_input_sha256"]:
+        if ranking.get(key) != round_payloads[0].get(key):
+            raise SystemExit(f"consolidated-ranking.json {key} does not match voting rounds")
+    ranked = {item.get("highlight_id"): item for item in ranking.get("results", [])}
+    if set(ranked) != ids:
+        raise SystemExit("consolidated-ranking.json candidate IDs do not match voting rounds")
+    for highlight_id in ids:
+        items = [mapping[highlight_id] for mapping in round_maps]
+        scores = [float(item.get("composite_score")) for item in items]
+        expected_score = round(sum(score * weight for score, weight in zip(scores, weights)), 3)
+        if not math.isclose(float(ranked[highlight_id].get("weighted_score", -1)), expected_score, abs_tol=0.0011):
+            raise SystemExit(f"consolidated-ranking.json has an invalid weighted score for {highlight_id}")
+        statuses = [item.get("final_status") for item in items]
+        official_verified = all(
+            any(source.get("source_type") == "official" and source.get("status") == "verified" for source in item.get("evidence", []))
+            for item in items
+        )
+        expected_status = statuses[0] if official_verified and len(set(statuses)) == 1 else "human_review"
+        if ranked[highlight_id].get("final_status") != expected_status:
+            raise SystemExit(f"consolidated-ranking.json has an invalid final status for {highlight_id}")
+
+
 def parse_date(value: str) -> date:
     try:
         return date.fromisoformat(value)
@@ -62,7 +160,8 @@ def run_id_for(request: dict[str, Any]) -> str:
     fingerprint = canonical_hash(request)[:8]
     start = request["start_date"].replace("-", "")
     end = request["end_date"].replace("-", "")
-    return f"cn_{start}_{end}_{fingerprint}"
+    market = re.sub(r"[^a-z0-9]+", "-", str(request["market"]).lower()).strip("-") or "market"
+    return f"{market}_{start}_{end}_{fingerprint}"
 
 
 def command_init(args: argparse.Namespace) -> int:
@@ -106,14 +205,19 @@ def command_init(args: argparse.Namespace) -> int:
             },
         )
 
-    state = {
-        "contract_version": "1.0",
-        "run_id": run_id,
-        "phase": "candidate_discovery",
-        "updated_at": now_iso(),
-        "next_action": "Use discover-terminal-candidates, validate candidate-list.json, then request human approval.",
-    }
-    write_json(run_dir / "run-state.json", state)
+    state_path = run_dir / "run-state.json"
+    if state_path.exists():
+        state = load_state(run_dir)
+        require_same_run_id(run_id, {"run-state.json": state})
+    else:
+        state = {
+            "contract_version": "1.0",
+            "run_id": run_id,
+            "phase": "candidate_discovery",
+            "updated_at": now_iso(),
+            "next_action": "Use discover-terminal-candidates, validate candidate-list.json, then request human approval.",
+        }
+        write_json(state_path, state)
     print(json.dumps({"run_id": run_id, "run_dir": str(run_dir), "phase": state["phase"]}, ensure_ascii=False))
     return 0
 
@@ -128,12 +232,36 @@ def candidate_ids(candidate_list: dict[str, Any]) -> set[str]:
 
 def command_approve(args: argparse.Namespace) -> int:
     run_dir = Path(args.run_dir).expanduser().resolve()
+    require_phase(run_dir, {"candidate_discovery", "awaiting_approval", "approved"}, "approve candidates")
     candidate_path = run_dir / "candidate-list.json"
     request_path = run_dir / "collection-request.json"
     if not candidate_path.exists() or not request_path.exists():
         raise SystemExit("collection-request.json and candidate-list.json are required")
 
     candidate_list = load_json(candidate_path)
+    reviewer = str(args.reviewer or "").strip()
+    if not reviewer:
+        raise SystemExit("Candidate approval requires an explicit non-empty reviewer")
+    request = load_json(request_path)
+    run_id = request.get("run_id")
+    if not run_id:
+        raise SystemExit("collection-request.json requires run_id")
+    require_same_run_id(run_id, {"candidate-list.json": candidate_list, "run-state.json": load_state(run_dir)})
+    for key in ["start_date", "end_date"]:
+        if candidate_list.get(key) != request.get(key):
+            raise SystemExit(f"candidate-list.json {key} does not match collection-request.json")
+
+    validator = Path(__file__).resolve().parents[2] / "discover-terminal-candidates" / "scripts" / "validate_candidates.py"
+    if not validator.is_file():
+        raise SystemExit(f"Candidate validator is unavailable: {validator}")
+    validation = subprocess.run(
+        [sys.executable, str(validator), str(candidate_path), "--request", str(request_path), "--json"],
+        text=True,
+        capture_output=True,
+    )
+    if validation.returncode != 0:
+        detail = validation.stdout.strip() or validation.stderr.strip()
+        raise SystemExit(f"Candidate validation failed before approval:\n{detail}")
     available = candidate_ids(candidate_list)
     if not available:
         raise SystemExit("No formal candidates are available for approval")
@@ -152,11 +280,11 @@ def command_approve(args: argparse.Namespace) -> int:
     rejected = sorted(available - set(approved))
     candidate_sha = file_hash(candidate_path)
     approval_core = {
-        "run_id": candidate_list.get("run_id"),
+        "run_id": run_id,
         "candidate_list_sha256": candidate_sha,
         "approved_candidate_ids": approved,
         "rejected_candidate_ids": rejected,
-        "reviewer": args.reviewer,
+        "reviewer": reviewer,
     }
     approval = {
         "contract_version": "1.0",
@@ -181,10 +309,7 @@ def command_approve(args: argparse.Namespace) -> int:
 
 def command_status(args: argparse.Namespace) -> int:
     run_dir = Path(args.run_dir).expanduser().resolve()
-    state_path = run_dir / "run-state.json"
-    if not state_path.exists():
-        raise SystemExit(f"No run-state.json found in {run_dir}")
-    state = load_json(state_path)
+    state = load_state(run_dir)
     files = {
         name: (run_dir / name).exists()
         for name in [
@@ -194,9 +319,316 @@ def command_status(args: argparse.Namespace) -> int:
             "terminal-basic.json",
             "field-observations.json",
             "validation.json",
+            "export-manifest.json",
+            "voting/voting-request.json",
+            "voting/candidate-input.json",
+            "voting/consolidated-ranking.json",
+            "voting/human-approval.json",
         ]
     }
     print(json.dumps({"state": state, "files": files}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def command_start_voting(args: argparse.Namespace) -> int:
+    run_dir = Path(args.run_dir).expanduser().resolve()
+    require_phase(run_dir, {"exported"}, "start voting")
+    required = [
+        run_dir / "collection-request.json",
+        run_dir / "candidate-list.json",
+        run_dir / "candidate-approval.json",
+        run_dir / "terminal-basic.json",
+        run_dir / "field-observations.json",
+        run_dir / "validation.json",
+        run_dir / "export-manifest.json",
+    ]
+    missing = [path.name for path in required if not path.is_file()]
+    if missing:
+        raise SystemExit(f"Voting requires exported Stage 2 artifacts: {', '.join(missing)}")
+    if not re.fullmatch(r"\d{4}Q[1-4]", args.quarter):
+        raise SystemExit("quarter must use YYYYQ1, YYYYQ2, YYYYQ3 or YYYYQ4")
+    parse_date(args.cutoff)
+
+    request = load_json(run_dir / "collection-request.json")
+    basic = load_json(run_dir / "terminal-basic.json")
+    observations = load_json(run_dir / "field-observations.json")
+    validation = load_json(run_dir / "validation.json")
+    manifest = load_json(run_dir / "export-manifest.json")
+    run_id = request.get("run_id")
+    require_same_run_id(
+        run_id,
+        {
+            "terminal-basic.json": basic,
+            "field-observations.json": observations,
+            "validation.json": validation,
+            "export-manifest.json": manifest,
+            "run-state.json": load_state(run_dir),
+        },
+    )
+    if validation.get("status") != "valid" or validation.get("error_count", len(validation.get("errors", []))) != 0:
+        raise SystemExit("Voting requires validation.json with status=valid and zero errors")
+
+    manifest_artifacts = manifest.get("artifacts") or {}
+    expected_inputs = {
+        "terminal_basic": run_dir / "terminal-basic.json",
+        "field_observations": run_dir / "field-observations.json",
+        "candidate_approval": run_dir / "candidate-approval.json",
+        "candidate_list": run_dir / "candidate-list.json",
+        "validation": run_dir / "validation.json",
+    }
+    for name, path in expected_inputs.items():
+        recorded = (manifest_artifacts.get(name) or {}).get("sha256")
+        if recorded != file_hash(path):
+            raise SystemExit(f"Export manifest is stale for {name}; rerun validation and export")
+
+    excel_entry = manifest_artifacts.get("excel") or {}
+    excel_value = excel_entry.get("path")
+    if not excel_value:
+        raise SystemExit("export-manifest.json does not identify the exported Excel file")
+    excel_path = Path(excel_value)
+    if not excel_path.is_absolute():
+        excel_path = run_dir / excel_path
+    if not excel_path.is_file() or excel_entry.get("sha256") != file_hash(excel_path):
+        raise SystemExit("Exported Excel is missing or changed after export")
+
+    voting_dir = run_dir / "voting"
+    for number in range(1, args.rounds + 1):
+        (voting_dir / f"round-{number}").mkdir(parents=True, exist_ok=True)
+    voting_request = {
+        "contract_version": "1.0",
+        "run_id": run_id,
+        "quarter": args.quarter,
+        "cutoff_date": args.cutoff,
+        "rounds": args.rounds,
+        "blind_final_round": args.rounds == 3,
+        "input_sha256": {
+            "terminal_basic": file_hash(run_dir / "terminal-basic.json"),
+            "field_observations": file_hash(run_dir / "field-observations.json"),
+            "export_manifest": file_hash(run_dir / "export-manifest.json"),
+        },
+        "input_files": {
+            "terminal_basic": "terminal-basic.json",
+            "field_observations": "field-observations.json",
+            "validation": "validation.json",
+            "excel": str(excel_path.relative_to(run_dir)),
+            "export_manifest": "export-manifest.json",
+            "human_nominations": None,
+            "industry_reports": [],
+            "financial_context": [],
+        },
+    }
+    write_json(voting_dir / "voting-request.json", voting_request)
+    write_json(
+        run_dir / "run-state.json",
+        {
+            "contract_version": "1.0",
+            "run_id": run_id,
+            "phase": "voting",
+            "updated_at": now_iso(),
+            "next_action": "Use quarterly-highlight-voting to create candidate-input.json and round results; stop for human approval.",
+        },
+    )
+    print(json.dumps({"run_id": run_id, "voting_dir": str(voting_dir), "rounds": args.rounds}, ensure_ascii=False))
+    return 0
+
+
+def command_await_voting_approval(args: argparse.Namespace) -> int:
+    run_dir = Path(args.run_dir).expanduser().resolve()
+    require_phase(run_dir, {"voting"}, "mark voting ready for human approval")
+    request = load_json(run_dir / "collection-request.json")
+    voting_request_path = run_dir / "voting/voting-request.json"
+    candidate_input_path = run_dir / "voting/candidate-input.json"
+    approval_path = run_dir / "voting/human-approval.json"
+    if not voting_request_path.is_file() or not candidate_input_path.is_file() or not approval_path.is_file():
+        raise SystemExit("voting-request.json, candidate-input.json, and human-approval.json are required")
+    voting_request = load_json(voting_request_path)
+    candidate_input = load_json(candidate_input_path)
+    basic = load_json(run_dir / "terminal-basic.json")
+    approval = load_json(approval_path)
+    run_id = request.get("run_id")
+    require_same_run_id(
+        run_id,
+        {
+            "voting-request.json": voting_request,
+            "candidate-input.json": candidate_input,
+            "terminal-basic.json": basic,
+            "human-approval.json": approval,
+            "run-state.json": load_state(run_dir),
+        },
+    )
+    if approval.get("status") != "awaiting_human_approval":
+        raise SystemExit("human-approval.json must have status=awaiting_human_approval")
+    if approval.get("quarter") != voting_request.get("quarter"):
+        raise SystemExit("human-approval.json quarter does not match voting-request.json")
+    for key in ["quarter", "cutoff_date"]:
+        if candidate_input.get(key) != voting_request.get(key):
+            raise SystemExit(f"candidate-input.json {key} does not match voting-request.json")
+    expected_voting_inputs = {
+        "terminal_basic": run_dir / "terminal-basic.json",
+        "field_observations": run_dir / "field-observations.json",
+        "export_manifest": run_dir / "export-manifest.json",
+    }
+    candidate_hashes = candidate_input.get("input_sha256") or {}
+    request_hashes = voting_request.get("input_sha256") or {}
+    for name, path in expected_voting_inputs.items():
+        actual = file_hash(path)
+        if candidate_hashes.get(name) != actual or request_hashes.get(name) != actual:
+            raise SystemExit(f"Voting inputs are stale or unbound for {name}")
+    basic_products = {item.get("product_id"): item.get("product_name") for item in basic.get("records", [])}
+    candidate_models: set[str] = set()
+    seen_product_ids: set[str] = set()
+    for index, item in enumerate(candidate_input.get("candidates", []), start=1):
+        product_id = item.get("product_id")
+        model = item.get("model")
+        if not product_id or product_id not in basic_products:
+            raise SystemExit(f"candidate-input.json candidates[{index}] is not in this run's Basic records")
+        if product_id in seen_product_ids:
+            raise SystemExit(f"candidate-input.json repeats product_id {product_id}")
+        if model != basic_products[product_id]:
+            raise SystemExit(f"candidate-input.json model does not match Basic record {product_id}")
+        seen_product_ids.add(product_id)
+        candidate_models.add(str(model))
+    if not candidate_models:
+        raise SystemExit("candidate-input.json requires a non-empty candidate pool")
+    candidate_input_sha = file_hash(candidate_input_path)
+
+    rounds = voting_request.get("rounds")
+    voting_ranking_path(run_dir, voting_request)
+    result_paths = [run_dir / f"voting/round-{number}/voting-result.json" for number in range(1, rounds + 1)]
+    missing = [str(path.relative_to(run_dir)) for path in result_paths if not path.is_file()]
+    if missing:
+        raise SystemExit(f"Missing voting results: {', '.join(missing)}")
+    validator = Path(__file__).resolve().parents[2] / "quarterly-highlight-voting" / "scripts" / "validate_voting.py"
+    round_payloads = []
+    for path in result_paths:
+        result_payload = load_json(path)
+        round_payloads.append(result_payload)
+        for key in ["quarter", "cutoff_date"]:
+            if result_payload.get(key) != voting_request.get(key):
+                raise SystemExit(f"{path.name} {key} does not match voting-request.json")
+        if result_payload.get("run_id") != run_id:
+            raise SystemExit(f"{path.name} run_id does not match this run")
+        if result_payload.get("round_number") != result_paths.index(path) + 1:
+            raise SystemExit(f"{path.name} round_number is inconsistent")
+        if result_payload.get("candidate_input_sha256") != candidate_input_sha:
+            raise SystemExit(f"{path.name} is not bound to candidate-input.json")
+        result_models = {str(model) for item in result_payload.get("results", []) for model in item.get("models", [])}
+        unknown_models = sorted(result_models - candidate_models)
+        if unknown_models:
+            raise SystemExit(f"{path.name} references models outside candidate-input.json: {', '.join(unknown_models)}")
+        result = subprocess.run([sys.executable, str(validator), str(path)], text=True, capture_output=True)
+        if result.returncode != 0:
+            raise SystemExit(f"Voting validation failed for {path.name}:\n{result.stdout.strip() or result.stderr.strip()}")
+
+    ranking_path = voting_ranking_path(run_dir, voting_request)
+    if not ranking_path.is_file():
+        raise SystemExit(f"Voting ranking is missing: {ranking_path.relative_to(run_dir)}")
+    ranking = load_json(ranking_path)
+    if rounds == 3:
+        validate_consolidated_ranking(ranking, round_payloads)
+    if approval.get("ranking_sha256") != file_hash(ranking_path):
+        raise SystemExit("human-approval.json is not bound to the current voting ranking")
+    validate_human_decision_scope(approval, ranking)
+
+    write_json(
+        run_dir / "run-state.json",
+        {
+            "contract_version": "1.0",
+            "run_id": run_id,
+            "phase": "awaiting_human_approval",
+            "updated_at": now_iso(),
+            "next_action": "A named human reviewer must complete every decision and record a reason.",
+        },
+    )
+    print(json.dumps({"run_id": run_id, "phase": "awaiting_human_approval", "ranking": str(ranking_path)}, ensure_ascii=False))
+    return 0
+
+
+def command_complete(args: argparse.Namespace) -> int:
+    run_dir = Path(args.run_dir).expanduser().resolve()
+    require_phase(run_dir, {"awaiting_human_approval"}, "complete voting")
+    approval_path = run_dir / "voting/human-approval.json"
+    if not approval_path.is_file():
+        raise SystemExit("voting/human-approval.json is required")
+    approval = load_json(approval_path)
+    state = load_state(run_dir)
+    require_same_run_id(state["run_id"], {"human-approval.json": approval})
+    voting_request = load_json(run_dir / "voting/voting-request.json")
+    candidate_input_path = run_dir / "voting/candidate-input.json"
+    if not candidate_input_path.is_file():
+        raise SystemExit("voting/candidate-input.json is required")
+    candidate_input = load_json(candidate_input_path)
+    require_same_run_id(
+        state["run_id"],
+        {"voting-request.json": voting_request, "candidate-input.json": candidate_input},
+    )
+    current_inputs = {
+        "terminal_basic": run_dir / "terminal-basic.json",
+        "field_observations": run_dir / "field-observations.json",
+        "export_manifest": run_dir / "export-manifest.json",
+    }
+    for name, path in current_inputs.items():
+        actual = file_hash(path)
+        if (voting_request.get("input_sha256") or {}).get(name) != actual:
+            raise SystemExit(f"Voting input changed after entering human approval: {name}")
+        if (candidate_input.get("input_sha256") or {}).get(name) != actual:
+            raise SystemExit(f"Voting candidate input is stale for: {name}")
+
+    manifest = load_json(run_dir / "export-manifest.json")
+    manifest_artifacts = manifest.get("artifacts") or {}
+    manifest_inputs = {
+        "terminal_basic": run_dir / "terminal-basic.json",
+        "field_observations": run_dir / "field-observations.json",
+        "candidate_approval": run_dir / "candidate-approval.json",
+        "candidate_list": run_dir / "candidate-list.json",
+        "validation": run_dir / "validation.json",
+    }
+    for name, path in manifest_inputs.items():
+        if (manifest_artifacts.get(name) or {}).get("sha256") != file_hash(path):
+            raise SystemExit(f"Export manifest became stale after entering human approval: {name}")
+    excel_entry = manifest_artifacts.get("excel") or {}
+    excel_path = Path(str(excel_entry.get("path") or ""))
+    if not excel_path.is_absolute():
+        excel_path = run_dir / excel_path
+    if not excel_path.is_file() or excel_entry.get("sha256") != file_hash(excel_path):
+        raise SystemExit("Exported Excel changed after entering human approval")
+
+    ranking_path = voting_ranking_path(run_dir, voting_request)
+    if not ranking_path.is_file() or approval.get("ranking_sha256") != file_hash(ranking_path):
+        raise SystemExit("Voting ranking changed after entering human approval")
+    ranking = load_json(ranking_path)
+    if ranking.get("candidate_input_sha256") != file_hash(candidate_input_path):
+        raise SystemExit("candidate-input.json changed after entering human approval")
+    if approval.get("quarter") != voting_request.get("quarter"):
+        raise SystemExit("Human approval quarter no longer matches voting request")
+    for key in ["quarter", "cutoff_date"]:
+        if candidate_input.get(key) != voting_request.get(key) or ranking.get(key) != voting_request.get(key):
+            raise SystemExit(f"Voting {key} changed after entering human approval")
+    validate_human_decision_scope(approval, ranking)
+    if approval.get("status") != "approved":
+        raise SystemExit("human-approval.json status must be approved")
+    if not str(approval.get("reviewer") or "").strip() or not str(approval.get("reviewed_at") or "").strip():
+        raise SystemExit("Human approval requires reviewer and reviewed_at")
+    try:
+        datetime.fromisoformat(str(approval["reviewed_at"]).replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise SystemExit("Human approval reviewed_at must be an ISO timestamp") from exc
+    incomplete = [
+        item.get("highlight_id", "<missing>")
+        for item in approval.get("decisions", [])
+        if item.get("human_decision") not in HUMAN_FINAL_DECISIONS or not str(item.get("reason") or "").strip()
+    ]
+    if incomplete or not approval.get("decisions"):
+        raise SystemExit(f"Human decisions are incomplete: {', '.join(incomplete) or 'no decisions'}")
+    state.update(
+        {
+            "phase": "completed",
+            "updated_at": now_iso(),
+            "next_action": "Archive the complete run package for replay.",
+        }
+    )
+    write_json(run_dir / "run-state.json", state)
+    print(json.dumps({"run_id": state["run_id"], "phase": "completed", "reviewer": approval["reviewer"]}, ensure_ascii=False))
     return 0
 
 
@@ -221,12 +653,27 @@ def build_parser() -> argparse.ArgumentParser:
     group = approve_parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--all-formal", action="store_true")
     group.add_argument("--approved", help="Comma-separated candidate IDs")
-    approve_parser.add_argument("--reviewer", default="human_reviewer")
+    approve_parser.add_argument("--reviewer", required=True)
     approve_parser.set_defaults(func=command_approve)
 
     status_parser = subparsers.add_parser("status", help="Show workflow phase and required artifact presence")
     status_parser.add_argument("--run-dir", required=True)
     status_parser.set_defaults(func=command_status)
+
+    voting_parser = subparsers.add_parser("start-voting", help="Create the optional Stage 3 voting request")
+    voting_parser.add_argument("--run-dir", required=True)
+    voting_parser.add_argument("--quarter", required=True, help="Quarter in YYYYQn format")
+    voting_parser.add_argument("--cutoff", required=True, help="Evidence cutoff date, YYYY-MM-DD")
+    voting_parser.add_argument("--rounds", type=int, choices=[1, 3], default=1)
+    voting_parser.set_defaults(func=command_start_voting)
+
+    await_parser = subparsers.add_parser("await-voting-approval", help="Validate voting outputs and enter the human approval gate")
+    await_parser.add_argument("--run-dir", required=True)
+    await_parser.set_defaults(func=command_await_voting_approval)
+
+    complete_parser = subparsers.add_parser("complete", help="Complete a run after recorded human voting approval")
+    complete_parser.add_argument("--run-dir", required=True)
+    complete_parser.set_defaults(func=command_complete)
     return parser
 
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "季度亮点智能投票"
+  short_description: "提取、合并和评估季度终端产品亮点，输出证据、投票及复核项"
+  default_prompt: "使用 $quarterly-highlight-voting 评估本季度候选机型亮点，输出证据、评分、投票和人工复核项。"

@@ -1,0 +1,349 @@
+{
+  "contract_version": "1.0",
+  "market": "CN",
+  "verified_at": "2026-08-12",
+  "verification_method": "Opened the brand-owned China site and confirmed brand/product or store identity on the page.",
+  "coverage": {
+    "registered_brand_count": 19,
+    "mainstream_phone_brand_count": 15,
+    "specialized_terminal_brand_count": 4
+  },
+  "policy": {
+    "host_matching": "Exact host or a subdomain of the registered host; lookalike suffixes are rejected. Sites on a global domain may also declare China-only path prefixes.",
+    "content_boundary": "Registration establishes site identity only. Each candidate date and field value still requires a matching product-page claim.",
+    "maintenance": "Re-open every entry before changing verified_at. Add a host only when a brand-owned page links to it or ownership is otherwise independently confirmed."
+  },
+  "brands": [
+    {
+      "brand_key": "huawei",
+      "display_name": "华为",
+      "aliases": ["华为", "HUAWEI", "Huawei"],
+      "official_sites": [
+        {
+          "base_url": "https://consumer.huawei.com/cn/",
+          "host": "consumer.huawei.com",
+          "path_prefixes": ["/cn"],
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "华为消费者业务中国官网；产品、发布与支持入口。"
+        },
+        {
+          "base_url": "https://www.vmall.com/",
+          "host": "vmall.com",
+          "market_scope": "CN",
+          "roles": ["product", "store"],
+          "note": "华为商城 VMALL；用于在售状态、价格和商品页证据。"
+        }
+      ]
+    },
+    {
+      "brand_key": "honor",
+      "display_name": "荣耀",
+      "aliases": ["荣耀", "HONOR", "Honor"],
+      "official_sites": [
+        {
+          "base_url": "https://www.honor.com/cn/",
+          "host": "honor.com",
+          "path_prefixes": ["/cn"],
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "荣耀中国官网；产品、发布与支持入口。"
+        },
+        {
+          "base_url": "https://www.honor.com/cn/shop/",
+          "host": "honor.com",
+          "path_prefixes": ["/cn"],
+          "market_scope": "CN",
+          "roles": ["product", "store"],
+          "note": "荣耀中国官方商城。"
+        }
+      ]
+    },
+    {
+      "brand_key": "xiaomi",
+      "display_name": "小米 / REDMI",
+      "aliases": ["小米", "XIAOMI", "Xiaomi", "REDMI", "Redmi", "红米", "小米(REDMI)", "小米（REDMI）"],
+      "official_sites": [
+        {
+          "base_url": "https://www.mi.com/shop",
+          "host": "mi.com",
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "小米中国官网与商城入口；根路径可能按访问地区跳转，采集时优先保存具体中国区商品页。"
+        }
+      ]
+    },
+    {
+      "brand_key": "oppo",
+      "display_name": "OPPO",
+      "aliases": ["OPPO", "Oppo", "oppo", "欧珀"],
+      "official_sites": [
+        {
+          "base_url": "https://www.oppo.com/cn/",
+          "host": "oppo.com",
+          "path_prefixes": ["/cn"],
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "OPPO 中国官网；产品、发布与支持入口。"
+        },
+        {
+          "base_url": "https://www.opposhop.cn/",
+          "host": "opposhop.cn",
+          "market_scope": "CN",
+          "roles": ["product", "store"],
+          "note": "OPPO 中国官方商城。"
+        }
+      ]
+    },
+    {
+      "brand_key": "apple",
+      "display_name": "Apple / 苹果",
+      "aliases": ["Apple", "苹果", "iPhone"],
+      "official_sites": [
+        {
+          "base_url": "https://www.apple.com.cn/iphone/",
+          "host": "apple.com.cn",
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "Apple 中国大陆官网；覆盖 iPhone、iPad、Watch、AirPods、新闻发布与官方商店。"
+        }
+      ]
+    },
+    {
+      "brand_key": "samsung",
+      "display_name": "Samsung / 三星",
+      "aliases": ["Samsung", "三星", "三星电子"],
+      "official_sites": [
+        {
+          "base_url": "https://www.samsung.com.cn/smartphones/",
+          "host": "samsung.com.cn",
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "三星电子中国官网；手机、平板、手表、耳机与购买页面使用同一官方域。"
+        }
+      ]
+    },
+    {
+      "brand_key": "vivo",
+      "display_name": "vivo",
+      "aliases": ["vivo", "VIVO", "维沃"],
+      "official_sites": [
+        {
+          "base_url": "https://www.vivo.com.cn/vivo/",
+          "host": "vivo.com.cn",
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "vivo 中国官网及 shop.vivo.com.cn 官方商城。"
+        }
+      ]
+    },
+    {
+      "brand_key": "iqoo",
+      "display_name": "iQOO",
+      "aliases": ["iQOO", "IQOO", "iqoo"],
+      "official_sites": [
+        {
+          "base_url": "https://www.iqoo.com/cn/",
+          "host": "iqoo.com",
+          "path_prefixes": ["/cn"],
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "iQOO 中国官网。"
+        },
+        {
+          "base_url": "https://shop.vivo.com.cn/",
+          "host": "vivo.com.cn",
+          "market_scope": "CN",
+          "roles": ["product", "store"],
+          "note": "iQOO 商品由 vivo 官方商城承载；原库历史商品页已使用该域。"
+        }
+      ]
+    },
+    {
+      "brand_key": "oneplus",
+      "display_name": "OnePlus / 一加",
+      "aliases": ["OnePlus", "ONEPLUS", "一加"],
+      "official_sites": [
+        {
+          "base_url": "https://www.oneplus.com/cn",
+          "host": "oneplus.com",
+          "path_prefixes": ["/cn"],
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "一加中国官网。"
+        },
+        {
+          "base_url": "https://www.opposhop.cn/",
+          "host": "opposhop.cn",
+          "market_scope": "CN",
+          "roles": ["product", "store"],
+          "note": "OPPO 官方商城包含一加官方专区。"
+        }
+      ]
+    },
+    {
+      "brand_key": "realme",
+      "display_name": "realme / 真我",
+      "aliases": ["realme", "Realme", "REALME", "真我", "真我手机"],
+      "official_sites": [
+        {
+          "base_url": "https://www.realme.com/cn/",
+          "host": "realme.com",
+          "path_prefixes": ["/cn"],
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "realme 真我中国官网。"
+        }
+      ]
+    },
+    {
+      "brand_key": "meizu",
+      "display_name": "MEIZU / 魅族",
+      "aliases": ["MEIZU", "Meizu", "魅族", "星纪魅族"],
+      "official_sites": [
+        {
+          "base_url": "https://www.meizu.com/",
+          "host": "meizu.com",
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "魅族中国官网与商城；detail、lists、service 等子域均受同一主域约束。"
+        }
+      ]
+    },
+    {
+      "brand_key": "nubia",
+      "display_name": "nubia / 努比亚",
+      "aliases": ["nubia", "Nubia", "NUBIA", "努比亚"],
+      "official_sites": [
+        {
+          "base_url": "https://www.nubia.com/cn/",
+          "host": "www.nubia.com",
+          "path_prefixes": ["/cn"],
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "努比亚中国官网；不要用自动跳转到 intl.nubia.com 的全球首页代替中国区产品页。"
+        },
+        {
+          "base_url": "https://shop.nubia.com/",
+          "host": "shop.nubia.com",
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "努比亚中国官方商城。"
+        }
+      ]
+    },
+    {
+      "brand_key": "redmagic",
+      "display_name": "REDMAGIC / 红魔",
+      "aliases": ["REDMAGIC", "RedMagic", "redmagic", "红魔", "红魔游戏手机"],
+      "official_sites": [
+        {
+          "base_url": "https://shop.nubia.com/shop/brand",
+          "host": "shop.nubia.com",
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "红魔由努比亚官方商城和新闻页面承载。"
+        },
+        {
+          "base_url": "https://m.redmagic.com/",
+          "host": "redmagic.com",
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "红魔中国移动站与活动页官方域。"
+        }
+      ]
+    },
+    {
+      "brand_key": "motorola",
+      "display_name": "Lenovo moto / 摩托罗拉",
+      "aliases": ["Motorola", "motorola", "moto", "摩托罗拉", "联想moto", "Lenovo moto", "联想", "Lenovo"],
+      "official_sites": [
+        {
+          "base_url": "https://www.motorola.com.cn/",
+          "host": "motorola.com.cn",
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "motorola 中国入口，当前跳转至联想中国官方商城。"
+        },
+        {
+          "base_url": "https://www.lenovo.com.cn/",
+          "host": "lenovo.com.cn",
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "联想中国官网与商城；承载联想 moto、拯救者手机、平板、穿戴与 AI 眼镜。"
+        }
+      ]
+    },
+    {
+      "brand_key": "zte",
+      "display_name": "ZTE / 中兴",
+      "aliases": ["ZTE", "zte", "中兴", "中兴通讯", "中兴手机"],
+      "official_sites": [
+        {
+          "base_url": "https://www.zte.com.cn/china/",
+          "host": "zte.com.cn",
+          "path_prefixes": ["/china"],
+          "market_scope": "CN",
+          "roles": ["product", "store", "launch", "support"],
+          "note": "中兴通讯中国官网与其官方子域。"
+        }
+      ]
+    },
+    {
+      "brand_key": "moonix",
+      "display_name": "MOONIX / 心眸科技",
+      "aliases": ["MOONIX", "Moonix", "moonix", "心眸", "心眸科技", "心眸科技(Moonix)", "心眸科技（Moonix）"],
+      "official_sites": [
+        {
+          "base_url": "https://moonix.cn/",
+          "host": "moonix.cn",
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "MOONIX 智能眼镜官网；原库历史表使用该中国域。"
+        }
+      ]
+    },
+    {
+      "brand_key": "lawaken",
+      "display_name": "李未可",
+      "aliases": ["李未可", "Lawaken", "LAWAKEN", "lawaken"],
+      "official_sites": [
+        {
+          "base_url": "https://www.lawaken.com/",
+          "host": "lawaken.com",
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "李未可智能眼镜官网；原库历史表使用该域。"
+        }
+      ]
+    },
+    {
+      "brand_key": "okii",
+      "display_name": "小天才 / Okii",
+      "aliases": ["小天才", "Okii", "OKII", "okii", "小天才电话手表"],
+      "official_sites": [
+        {
+          "base_url": "https://www.okii.com/",
+          "host": "okii.com",
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "小天才中国官网；原库历史产品页使用该域。"
+        }
+      ]
+    },
+    {
+      "brand_key": "xiaodu",
+      "display_name": "小度",
+      "aliases": ["小度", "百度小度", "小度(百度)", "小度（百度）", "Xiaodu", "XIAODU"],
+      "official_sites": [
+        {
+          "base_url": "https://xiaodu.baidu.com/",
+          "host": "xiaodu.baidu.com",
+          "market_scope": "CN",
+          "roles": ["product", "launch", "support"],
+          "note": "小度官方产品、文档与隐私安全页面使用的百度子域。"
+        }
+      ]
+    }
+  ]
+}

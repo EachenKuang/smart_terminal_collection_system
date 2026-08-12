@@ -11,14 +11,17 @@ description: Use when extracting, merging, scoring, voting on, or reviewing quar
 
 ## 执行流程
 
-1. 读取当季候选机型、人工提报和历史季度材料。使用模板 [candidate-input.json](assets/templates/candidate-input.json) 统一字段；缺失值保留 `null`，不要猜测。
-2. 给每条来源标记 `official`、`trusted_secondary` 或 `unverified`。官方产品页、官方商城、官方发布材料用于确认事实；媒体和人工提报只用于发现线索或补充反馈。
-3. 将卖点拆成原子亮点：一个技术机制对应一个用户价值。同义表述合并，不同用户问题或技术路线拆开。
-4. 读取 [q1-q2-calibration.md](references/q1-q2-calibration.md)，为每项标记 `new`、`evolved`、`continued` 或 `repeated`，说明相较历史季度的新变化。
-5. 按 [scoring-rubric.md](references/scoring-rubric.md) 完成七维规则评分。
-6. 让消费者、行业管理、终端企业、供应链技术、报告编辑五个角色独立投票。每个角色输出分数、理由、风险；不要先协商统一结论。
-7. 计算 `综合分 = 规则评分 × 60% + 五角色平均分 × 40%`，再执行证据门槛和人工复核规则。
-8. 按 [output-schema.md](references/output-schema.md) 输出候选清单、角色明细、推荐层级、风险和待核问题。优先复制 [voting-result.json](assets/templates/voting-result.json) 与 [hotspot-summary.md](assets/templates/hotspot-summary.md)。
+1. 只在 Basic 数据已经完成有效校验和 Excel 导出后启动。要求同一运行目录存在未失效的 `export-manifest.json`，再读取 `terminal-basic.json`、`field-observations.json`、人工提报和季度上下文；不要直接从候选发现结果跳到投票。
+2. 创建 `voting/` 子目录，按 [workflow-contract.md](references/workflow-contract.md) 保存请求、候选、每轮结果、汇总和人工确认。使用 [voting-request.json](assets/templates/voting-request.json) 与 [candidate-input.json](assets/templates/candidate-input.json) 统一输入；每个候选的 `product_id` 和 `model` 必须回到本次 Basic 记录，缺失值保留 `null`，不要猜测。
+3. 给每条来源标记 `official`、`trusted_secondary` 或 `unverified`。官方产品页、官方商城、官方发布材料用于确认事实；媒体和人工提报只用于发现线索或补充反馈。
+4. 将卖点拆成原子亮点：一个技术机制对应一个用户价值。同义表述合并，不同用户问题或技术路线拆开。
+5. 读取 [q1-q2-calibration.md](references/q1-q2-calibration.md)，为每项标记 `new`、`evolved`、`continued` 或 `repeated`，说明相较历史季度的新变化。
+6. 按 [scoring-rubric.md](references/scoring-rubric.md) 完成七维规则评分。
+7. 让消费者、行业管理、终端企业、供应链技术、报告编辑五个角色独立投票。每个角色输出分数、理由、风险；不要先协商统一结论。
+8. 计算 `综合分 = 规则评分 × 60% + 五角色平均分 × 40%`，再执行证据门槛和人工复核规则。
+9. 按 [output-schema.md](references/output-schema.md) 输出候选清单、角色明细、推荐层级、风险和待核问题。优先复制 [voting-result.json](assets/templates/voting-result.json) 与 [hotspot-summary.md](assets/templates/hotspot-summary.md)。
+10. 默认执行一轮；需要稳定性验证时执行三轮，第三轮必须盲选，不读取前两轮角色分数。每轮结果写入相同的 `run_id`、正确的 `round_number` 和 `candidate_input_sha256`，再运行 `scripts/validate_voting.py`；三轮结束后运行 `scripts/consolidate_rounds.py`。
+11. 生成 [human-approval.json](assets/templates/human-approval.json)，将 `ranking_sha256` 绑定到当前一轮结果或三轮总榜，再由总流程进入 `await-voting-approval` 并暂停。系统推荐不得直接写成最终季度结论。
 
 ## 硬性规则
 
@@ -34,3 +37,12 @@ description: Use when extracting, merging, scoring, voting on, or reviewing quar
 ## 快速检查
 
 输出前确认：来源分级完成、同义项已合并、历史关系已标注、七维评分齐全、五角色均有独立理由、硬性复核已执行、人工确认字段未遗漏。
+
+验证命令：
+
+```bash
+python3 .workbuddy/skills/quarterly-highlight-voting/scripts/validate_voting.py voting/round-1/voting-result.json
+python3 .workbuddy/skills/quarterly-highlight-voting/scripts/consolidate_rounds.py \
+  voting/round-1/voting-result.json voting/round-2/voting-result.json voting/round-3/voting-result.json \
+  --output voting/consolidated-ranking.json
+```

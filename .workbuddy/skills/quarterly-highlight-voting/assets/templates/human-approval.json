@@ -1,0 +1,17 @@
+{
+  "contract_version": "1.0",
+  "run_id": "cn_20260701_20260731_example",
+  "quarter": "2026Q3",
+  "ranking_sha256": null,
+  "status": "awaiting_human_approval",
+  "decisions": [
+    {
+      "highlight_id": "2026q3-example-01",
+      "system_recommendation": "human_review",
+      "human_decision": null,
+      "reason": null
+    }
+  ],
+  "reviewer": null,
+  "reviewed_at": null
+}

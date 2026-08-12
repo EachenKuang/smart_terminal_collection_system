@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import urlparse
 
+from official_domains import load_registry, official_url_match
+
 
 ALLOWED_CATEGORIES = {"smartphone", "tablet", "watch", "glasses", "earbuds"}
 ALLOWED_EVENT_TYPES = {"announce", "first_sale", "both", "unknown"}
@@ -67,6 +69,7 @@ def validate_item(
     expected_status: str,
     start: date,
     end: date,
+    official_domains: dict[str, Any],
     seen: set[str],
     errors: list[str],
     warnings: list[str],
@@ -100,6 +103,17 @@ def validate_item(
             errors.append(f"{prefix}: neither China announcement nor first-sale date is inside the window")
         if not valid_url(item.get("official_url")):
             errors.append(f"{prefix}: formal candidate requires a valid official_url")
+        else:
+            domain_match = official_url_match(
+                official_domains,
+                item.get("brand"),
+                item.get("official_url"),
+                {"product", "store", "launch"},
+            )
+            if domain_match is False:
+                errors.append(f"{prefix}: official_url is not registered for brand {item.get('brand')!r}")
+            elif domain_match is None:
+                warnings.append(f"{prefix}: brand is not in the official-domain registry; human verification required")
         if not str(item.get("evidence_summary") or "").strip():
             errors.append(f"{prefix}: evidence_summary must explain the inclusion trigger")
     else:
@@ -113,11 +127,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate_list", type=Path)
     parser.add_argument("--request", type=Path, help="Optional collection-request.json; dates otherwise come from candidate list")
+    parser.add_argument(
+        "--official-domains",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "assets" / "official-domains-cn.json",
+        help="Curated China official-domain registry",
+    )
     parser.add_argument("--json", action="store_true", help="Emit JSON result")
     args = parser.parse_args()
 
     payload = load(args.candidate_list)
     request = load(args.request) if args.request else payload
+    official_domains = load_registry(args.official_domains)
     errors: list[str] = []
     warnings: list[str] = []
     try:
@@ -127,12 +148,17 @@ def main() -> int:
         raise SystemExit(f"Invalid or missing request dates: {exc}") from exc
     if end < start:
         errors.append("end_date is before start_date")
+    if args.request and payload.get("run_id") != request.get("run_id"):
+        errors.append("candidate-list.json run_id does not match collection-request.json")
+    for key in ["start_date", "end_date"]:
+        if args.request and payload.get(key) != request.get(key):
+            errors.append(f"candidate-list.json {key} does not match collection-request.json")
 
     seen: set[str] = set()
     for item in payload.get("candidates", []):
-        validate_item(item, "formal", start, end, seen, errors, warnings)
+        validate_item(item, "formal", start, end, official_domains, seen, errors, warnings)
     for item in payload.get("observation_pool", []):
-        validate_item(item, "observation", start, end, seen, errors, warnings)
+        validate_item(item, "observation", start, end, official_domains, seen, errors, warnings)
 
     if not payload.get("candidates"):
         warnings.append("formal candidate pool is empty")
@@ -140,6 +166,7 @@ def main() -> int:
         "status": "valid" if not errors else "invalid",
         "formal_count": len(payload.get("candidates", [])),
         "observation_count": len(payload.get("observation_pool", [])),
+        "official_domains_verified_at": official_domains.get("verified_at"),
         "errors": errors,
         "warnings": warnings,
     }

@@ -1,5 +1,5 @@
 # 可选扩展
 
-`quarterly-highlight-voting/` 是已验证过的季度亮点投票 Skill 源码。本仓库默认不自动加载它，避免在“候选发现—深采—Excel”主流程中提前进入热点判断。
+季度亮点投票已迁移到 `.workbuddy/skills/quarterly-highlight-voting/`，WorkBuddy打开仓库后可直接识别。
 
-需要投票时，可把该目录复制到 `.workbuddy/skills/`，或安装 `dist/quarterly-highlight-voting.skill`。投票输入应来自已确认的 Basic 数据，并按项目需要补充行业研报、财经信息和市场上下文。
+本目录只保留旧版本兼容说明，不再作为源码入口。需要投票时，在标准Excel导出后调用 `$quarterly-highlight-voting`；安装包模式使用 `dist/quarterly-highlight-voting.skill`。投票输入必须来自已确认的Basic数据，并按项目需要补充行业研报、财经信息和市场上下文。

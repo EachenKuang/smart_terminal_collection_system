@@ -1,0 +1,18 @@
+{
+  "contract_version": "1.0",
+  "run_id": "cn_20260701_20260731_example",
+  "quarter": "2026Q3",
+  "cutoff_date": "2026-09-30",
+  "rounds": 1,
+  "blind_final_round": false,
+  "input_files": {
+    "terminal_basic": "terminal-basic.json",
+    "field_observations": "field-observations.json",
+    "validation": "validation.json",
+    "excel": "output/cn_terminal_basic_2026-07-01_to_2026-07-31.xlsx",
+    "export_manifest": "export-manifest.json",
+    "human_nominations": null,
+    "industry_reports": [],
+    "financial_context": []
+  }
+}

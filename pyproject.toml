@@ -1,0 +1,4 @@
+[project]
+name = "smart-terminal-collection-system"
+version = "1.1.2"
+requires-python = ">=3.9"

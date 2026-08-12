@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the four WorkBuddy Skills and optional voting extension as .skill files."""
+"""Package all WorkBuddy Skills as versioned .skill files."""
 
 from __future__ import annotations
 
@@ -33,14 +33,21 @@ def package(skill_dir: Path) -> Path:
         for path in sorted(skill_dir.rglob("*")):
             if path.is_dir() or "__pycache__" in path.parts or path.name == ".DS_Store":
                 continue
-            archive.write(path, Path(skill_dir.name) / path.relative_to(skill_dir))
+            relative = Path(skill_dir.name) / path.relative_to(skill_dir)
+            info = zipfile.ZipInfo(str(relative), date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            mode = 0o755 if path.stat().st_mode & 0o111 else 0o644
+            info.external_attr = mode << 16
+            archive.writestr(info, path.read_bytes())
+    with zipfile.ZipFile(output) as packaged:
+        if packaged.testzip() is not None:
+            raise SystemExit(f"Corrupt Skill package: {output}")
     return output
 
 
 def main() -> int:
     DIST.mkdir(parents=True, exist_ok=True)
     sources = sorted((ROOT / ".workbuddy" / "skills").iterdir())
-    sources.append(ROOT / "extensions" / "quarterly-highlight-voting")
     packages = [package(path) for path in sources if path.is_dir()]
     lines = []
     for path in sorted(packages):

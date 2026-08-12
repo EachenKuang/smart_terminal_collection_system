@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import zipfile
@@ -26,6 +27,22 @@ def run(*parts: str) -> None:
 
 def main() -> int:
     output = DEMO / "output" / "cn_terminal_basic_2026-07-01_to_2026-07-31.xlsx"
+    request = json.loads((DEMO / "collection-request.json").read_text(encoding="utf-8"))
+    (DEMO / "run-state.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "1.0",
+                "run_id": request["run_id"],
+                "phase": "candidate_discovery",
+                "updated_at": None,
+                "next_action": "Validate demo candidates and create demo approval.",
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     run(
         str(ROOT / ".workbuddy/skills/discover-terminal-candidates/scripts/validate_candidates.py"),
         str(DEMO / "candidate-list.json"),
@@ -71,6 +88,21 @@ def main() -> int:
         }
         if not required.issubset(workbook.namelist()):
             raise SystemExit("Generated workbook is missing required parts")
+    manifest = DEMO / "export-manifest.json"
+    if not manifest.is_file():
+        raise SystemExit("Demo export did not create export-manifest.json")
+    voting_demo = ROOT / "examples" / "q3-voting-demo"
+    validator = ROOT / ".workbuddy/skills/quarterly-highlight-voting/scripts/validate_voting.py"
+    for round_name in ["round-1", "round-2", "round-3"]:
+        run(str(validator), str(voting_demo / round_name / "voting-result.json"))
+    run(
+        str(ROOT / ".workbuddy/skills/quarterly-highlight-voting/scripts/consolidate_rounds.py"),
+        str(voting_demo / "round-1/voting-result.json"),
+        str(voting_demo / "round-2/voting-result.json"),
+        str(voting_demo / "round-3/voting-result.json"),
+        "--output",
+        str(voting_demo / "output/consolidated-ranking.json"),
+    )
     print(f"DEMO_OK workbook={output}")
     return 0
 
