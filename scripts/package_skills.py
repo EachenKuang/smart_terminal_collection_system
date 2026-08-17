@@ -19,6 +19,32 @@ EXPECTED_SKILLS = {
     "export-terminal-basic-excel",
     "quarterly-highlight-voting",
 }
+PACKAGE_DEPENDENCIES = {
+    "smart-terminal-collection": [
+        "discover-terminal-candidates",
+        "collect-terminal-basics",
+        "export-terminal-basic-excel",
+    ],
+    "discover-terminal-candidates": [],
+    "collect-terminal-basics": [],
+    "export-terminal-basic-excel": [],
+    "quarterly-highlight-voting": [],
+}
+INSTALL_PROFILES = {
+    "collection": [
+        "smart-terminal-collection",
+        "discover-terminal-candidates",
+        "collect-terminal-basics",
+        "export-terminal-basic-excel",
+    ],
+    "collection_and_voting": [
+        "smart-terminal-collection",
+        "discover-terminal-candidates",
+        "collect-terminal-basics",
+        "export-terminal-basic-excel",
+        "quarterly-highlight-voting",
+    ],
+}
 FORBIDDEN_NAMES = {".env", "id_rsa", "id_ed25519"}
 FORBIDDEN_SUFFIXES = {".key", ".pem", ".p12", ".pfx"}
 
@@ -91,6 +117,7 @@ def main() -> int:
         "suite_name": "smart-terminal-collection-system",
         "suite_version": suite_version,
         "contract_version": "1.0",
+        "install_profiles": INSTALL_PROFILES,
         "packages": [
             {
                 "name": path.stem,
@@ -99,6 +126,7 @@ def main() -> int:
                 )["version"],
                 "filename": path.name,
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "requires": PACKAGE_DEPENDENCIES[path.stem],
             }
             for path in sorted(packages)
         ],

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import hashlib
 import re
@@ -19,9 +20,38 @@ SKILLS = [
     "export-terminal-basic-excel",
     "quarterly-highlight-voting",
 ]
+EXPECTED_INSTALL_PROFILES = {
+    "collection": [
+        "smart-terminal-collection",
+        "discover-terminal-candidates",
+        "collect-terminal-basics",
+        "export-terminal-basic-excel",
+    ],
+    "collection_and_voting": [
+        "smart-terminal-collection",
+        "discover-terminal-candidates",
+        "collect-terminal-basics",
+        "export-terminal-basic-excel",
+        "quarterly-highlight-voting",
+    ],
+}
+EXPECTED_DEPENDENCIES = {
+    "smart-terminal-collection": [
+        "discover-terminal-candidates",
+        "collect-terminal-basics",
+        "export-terminal-basic-excel",
+    ],
+    "discover-terminal-candidates": [],
+    "collect-terminal-basics": [],
+    "export-terminal-basic-excel": [],
+    "quarterly-highlight-voting": [],
+}
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="Emit a machine-readable result")
+    args = parser.parse_args()
     errors: list[str] = []
     if sys.version_info < (3, 9):
         errors.append("Python 3.9 or newer is required")
@@ -153,6 +183,8 @@ def main() -> int:
                 errors.append("release.json suite_version does not match pyproject.toml")
             if release.get("contract_version") != "1.0":
                 errors.append("release.json has an unsupported contract_version")
+            if release.get("install_profiles") != EXPECTED_INSTALL_PROFILES:
+                errors.append("release.json install_profiles do not match the supported installation sets")
             release_packages = {item.get("filename"): item for item in release.get("packages", [])}
             if set(release_packages) != expected_packages:
                 errors.append("release.json package set does not match the required Skills")
@@ -168,14 +200,35 @@ def main() -> int:
                     source_version = None
                 if entry.get("version") != source_version:
                     errors.append(f"release.json version does not match source: {name}")
+                if entry.get("requires") != EXPECTED_DEPENDENCIES.get(skill):
+                    errors.append(f"release.json dependencies do not match the supported Skill graph: {name}")
         except (OSError, json.JSONDecodeError) as exc:
             errors.append(f"Invalid dist/release.json: {exc}")
     if errors:
+        if args.json:
+            print(json.dumps({"status": "failed", "error_count": len(errors), "errors": errors}, ensure_ascii=False, indent=2))
+            return 1
         print("BOOTSTRAP_FAILED")
         for error in errors:
             print(f"ERROR: {error}")
         return 1
-    print("BOOTSTRAP_OK skills=5 template=valid official_domains=aligned voting=available python=compatible")
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "status": "ok",
+                    "skill_count": len(SKILLS),
+                    "template": "valid",
+                    "official_domains": "aligned",
+                    "voting": "available",
+                    "python": "compatible",
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    else:
+        print("BOOTSTRAP_OK skills=5 template=valid official_domains=aligned voting=available python=compatible")
     return 0
 
 

@@ -48,4 +48,4 @@ Only start this stage when the user explicitly asks for quarterly highlights or 
 
 Read [workflow-contracts.md](references/workflow-contracts.md) when creating or repairing run files.
 
-When the next step is unclear, run `scripts/workflow.py status --run-dir <path> --human` and follow its missing-file list and command.
+When the next step is unclear, run `scripts/workflow.py status --run-dir <path> --human`. Treat `INVALID_*`, `RUN_ID_MISMATCH`, and `STALE_*` as hard stops; regenerate from the earliest affected phase. The status command is read-only and must not repair artifacts in place. For automation, add `--strict` so a blocked run exits with status 1.

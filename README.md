@@ -10,6 +10,8 @@
 
 第一次使用请直接打开 [00-开始使用.md](00-开始使用.md)。
 
+本版本的易用性改动与验收边界见 [v1.2.1 易用性优化结果](docs/v1.2.1-易用性优化结果.md)。
+
 ## 设计边界
 
 - V1 依赖 WorkBuddy 的搜索、浏览器和模型能力，不宣称内置品牌定向爬虫。
@@ -40,6 +42,12 @@ python3 scripts/run_demo.py
 
 `BOOTSTRAP_OK` 会同时检查五个 `.skill` 安装包、`dist/MANIFEST.sha256`、`dist/release.json` 与当前源码是否一致；如果修改过 Skill，请先运行 `python3 scripts/package_skills.py`。
 
+自动化验收可使用机器可读输出：
+
+```bash
+python3 scripts/bootstrap_check.py --json
+```
+
 查看某次运行进度时，优先使用可读状态：
 
 ```bash
@@ -47,8 +55,11 @@ python3 .workbuddy/skills/smart-terminal-collection/scripts/workflow.py status \
   --run-dir runs/<run_id> --human
 ```
 
+状态检查不仅看文件是否存在，还会核对 `run_id`、审批/校验/导出/投票哈希、Excel 是否被修改，以及 JSON 是否损坏。它只做诊断，不会自动覆盖运行文件。
+自动化流程可追加 `--strict`：状态为 `blocked` 时返回退出码 1，可直接作为流水线门禁。
+
 运行成功后，示例 Excel 位于 `examples/demo-run/output/`。
 
 投票样例校验成功后，会在 `examples/q3-voting-demo/output/` 生成一份重新计算的总榜；仓库内的基准总榜不会被覆盖。
 
-离线演示使用 `example.invalid` 和未登记的示例品牌来证明“不访问真实网站也能回放”，因此示例品牌提示不是安装失败；真实任务仍需使用已登记官网或人工核验来源。
+离线演示使用 `example.invalid` 和未登记的示例品牌来证明“不访问真实网站也能回放”，脚本会将这项预期提示标记为 `DEMO_NOTE`，不是安装失败；真实任务仍需使用已登记官网或人工核验来源。

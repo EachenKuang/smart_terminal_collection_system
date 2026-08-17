@@ -136,24 +136,235 @@ def status_payload(run_dir: Path, state: dict[str, Any]) -> dict[str, Any]:
             voting_request = None
     files = {name: (run_dir / name).is_file() for name in dict.fromkeys(standard_files)}
 
+    issues: list[dict[str, str]] = []
+
+    def add_issue(code: str, path: str, message_cn: str) -> None:
+        if not any(item["code"] == code and item["path"] == path for item in issues):
+            issues.append({"code": code, "path": path, "message_cn": message_cn})
+
+    payloads: dict[str, dict[str, Any]] = {}
+    for name, present in files.items():
+        if not present or not name.endswith(".json"):
+            continue
+        try:
+            payload = load_json(run_dir / name)
+        except (OSError, json.JSONDecodeError) as exc:
+            add_issue("INVALID_JSON", name, f"JSON 文件无法读取：{name}（{exc}）")
+            continue
+        if not isinstance(payload, dict):
+            add_issue("INVALID_JSON", name, f"JSON 顶层必须是对象：{name}")
+            continue
+        payloads[name] = payload
+        artifact_run_id = payload.get("run_id")
+        if artifact_run_id is not None and artifact_run_id != state.get("run_id"):
+            add_issue("RUN_ID_MISMATCH", name, f"文件不属于本次运行：{name}")
+
+    voting_request = payloads.get("voting/voting-request.json")
+    if voting_request is not None:
+        try:
+            for path in voting_result_paths(run_dir, voting_request):
+                name = str(path.relative_to(run_dir))
+                files[name] = path.is_file()
+                if path.is_file() and name not in payloads:
+                    try:
+                        payloads[name] = load_json(path)
+                        if payloads[name].get("run_id") != state.get("run_id"):
+                            add_issue("RUN_ID_MISMATCH", name, f"文件不属于本次运行：{name}")
+                    except (OSError, json.JSONDecodeError) as exc:
+                        add_issue("INVALID_JSON", name, f"JSON 文件无法读取：{name}（{exc}）")
+        except SystemExit:
+            add_issue("INVALID_VOTING_REQUEST", "voting/voting-request.json", "投票轮数必须为 1 或 3。")
+
     required_by_phase = {
         "candidate_discovery": ["collection-request.json", "candidate-list.json"],
         "awaiting_approval": ["collection-request.json", "candidate-list.json"],
-        "approved": ["candidate-approval.json"],
-        "collecting": ["candidate-approval.json"],
-        "validated": ["terminal-basic.json", "field-observations.json", "validation.json"],
-        "exported": ["validation.json", "export-manifest.json"],
-        "voting": ["voting/voting-request.json", "voting/candidate-input.json"],
-        "awaiting_human_approval": ["voting/human-approval.json"],
-        "completed": ["export-manifest.json", "voting/human-approval.json"],
+        "approved": ["collection-request.json", "candidate-list.json", "candidate-approval.json"],
+        "collecting": ["collection-request.json", "candidate-list.json", "candidate-approval.json"],
+        "validated": [
+            "collection-request.json",
+            "candidate-list.json",
+            "candidate-approval.json",
+            "terminal-basic.json",
+            "field-observations.json",
+            "validation.json",
+        ],
+        "exported": [
+            "collection-request.json",
+            "candidate-list.json",
+            "candidate-approval.json",
+            "terminal-basic.json",
+            "field-observations.json",
+            "validation.json",
+            "export-manifest.json",
+        ],
+        "voting": [
+            "collection-request.json",
+            "candidate-list.json",
+            "candidate-approval.json",
+            "terminal-basic.json",
+            "field-observations.json",
+            "validation.json",
+            "export-manifest.json",
+            "voting/voting-request.json",
+            "voting/candidate-input.json",
+        ],
+        "awaiting_human_approval": [
+            "collection-request.json",
+            "candidate-list.json",
+            "candidate-approval.json",
+            "terminal-basic.json",
+            "field-observations.json",
+            "validation.json",
+            "export-manifest.json",
+            "voting/voting-request.json",
+            "voting/candidate-input.json",
+            "voting/human-approval.json",
+        ],
+        "completed": [
+            "collection-request.json",
+            "candidate-list.json",
+            "candidate-approval.json",
+            "terminal-basic.json",
+            "field-observations.json",
+            "validation.json",
+            "export-manifest.json",
+            "voting/voting-request.json",
+            "voting/candidate-input.json",
+            "voting/human-approval.json",
+        ],
     }
     required = list(required_by_phase[phase])
-    if phase == "voting" and voting_request is not None:
-        required.extend(str(path.relative_to(run_dir)) for path in voting_result_paths(run_dir, voting_request))
-        required.append(str(voting_ranking_path(run_dir, voting_request).relative_to(run_dir)))
+    if phase in {"voting", "awaiting_human_approval", "completed"} and voting_request is not None:
+        try:
+            required.extend(str(path.relative_to(run_dir)) for path in voting_result_paths(run_dir, voting_request))
+            required.append(str(voting_ranking_path(run_dir, voting_request).relative_to(run_dir)))
+        except SystemExit:
+            pass
     missing = [name for name in dict.fromkeys(required) if not files.get(name, (run_dir / name).is_file())]
+    for name in missing:
+        add_issue("MISSING_ARTIFACT", name, f"缺少当前阶段所需文件：{name}")
 
-    if phase in {"candidate_discovery", "awaiting_approval"}:
+    candidate_list_path = run_dir / "candidate-list.json"
+    approval = payloads.get("candidate-approval.json")
+    if approval is not None and candidate_list_path.is_file():
+        if approval.get("candidate_list_sha256") != file_hash(candidate_list_path):
+            add_issue("STALE_APPROVAL", "candidate-approval.json", "候选清单已在审批后发生变化，审批文件失效。")
+
+    validation = payloads.get("validation.json")
+    validation_required_phases = {"validated", "exported", "voting", "awaiting_human_approval", "completed"}
+    if validation is not None and phase in validation_required_phases:
+        if validation.get("status") != "valid" or validation.get("error_count", len(validation.get("errors", []))) != 0:
+            add_issue("INVALID_VALIDATION", "validation.json", "当前校验结果不是 valid 或仍包含错误。")
+        validation_inputs = validation.get("input_sha256") or {}
+        for key, name in {
+            "terminal_basic": "terminal-basic.json",
+            "field_observations": "field-observations.json",
+            "candidate_approval": "candidate-approval.json",
+            "candidate_list": "candidate-list.json",
+        }.items():
+            path = run_dir / name
+            if path.is_file() and validation_inputs.get(key) != file_hash(path):
+                add_issue("STALE_VALIDATION", "validation.json", f"校验结果未绑定当前 {name}，需要重新校验。")
+
+    manifest = payloads.get("export-manifest.json")
+    export_required_phases = {"exported", "voting", "awaiting_human_approval", "completed"}
+    if manifest is not None and phase in export_required_phases:
+        if manifest.get("status") != "exported":
+            add_issue("INVALID_EXPORT", "export-manifest.json", "导出清单状态不是 exported。")
+        manifest_artifacts = manifest.get("artifacts") or {}
+        for key, name in {
+            "terminal_basic": "terminal-basic.json",
+            "field_observations": "field-observations.json",
+            "candidate_approval": "candidate-approval.json",
+            "candidate_list": "candidate-list.json",
+            "validation": "validation.json",
+        }.items():
+            path = run_dir / name
+            if path.is_file() and (manifest_artifacts.get(key) or {}).get("sha256") != file_hash(path):
+                add_issue("STALE_EXPORT", "export-manifest.json", f"导出清单未绑定当前 {name}，需要重新导出。")
+        excel_entry = manifest_artifacts.get("excel") or {}
+        excel_value = excel_entry.get("path")
+        if not excel_value:
+            add_issue("MISSING_EXCEL", "export-manifest.json", "导出清单没有记录 Excel 路径。")
+        else:
+            excel_path = Path(str(excel_value))
+            if not excel_path.is_absolute():
+                excel_path = run_dir / excel_path
+            if not excel_path.is_file():
+                add_issue("MISSING_EXCEL", str(excel_path), "导出的 Excel 文件不存在。")
+            elif excel_entry.get("sha256") != file_hash(excel_path):
+                add_issue("STALE_EXPORT", str(excel_path), "导出的 Excel 已在生成后发生变化。")
+
+    voting_inputs = {
+        "terminal_basic": "terminal-basic.json",
+        "field_observations": "field-observations.json",
+        "export_manifest": "export-manifest.json",
+    }
+    for metadata_name in ["voting/voting-request.json", "voting/candidate-input.json"]:
+        metadata = payloads.get(metadata_name)
+        if metadata is None:
+            continue
+        hashes = metadata.get("input_sha256") or {}
+        for key, name in voting_inputs.items():
+            path = run_dir / name
+            if path.is_file() and hashes.get(key) != file_hash(path):
+                add_issue("STALE_VOTING_INPUT", metadata_name, f"投票输入未绑定当前 {name}。")
+
+    candidate_input_path = run_dir / "voting/candidate-input.json"
+    if candidate_input_path.is_file():
+        candidate_sha = file_hash(candidate_input_path)
+        for name, payload in payloads.items():
+            if name.startswith("voting/round-") and payload.get("candidate_input_sha256") != candidate_sha:
+                add_issue("STALE_VOTING_RESULT", name, "投票结果未绑定当前候选池。")
+        if voting_request is not None:
+            try:
+                ranking_path = voting_ranking_path(run_dir, voting_request)
+            except SystemExit:
+                ranking_path = None
+            if ranking_path is not None and ranking_path.is_file():
+                ranking_name = str(ranking_path.relative_to(run_dir))
+                ranking = payloads.get(ranking_name)
+                if ranking is None:
+                    try:
+                        ranking = load_json(ranking_path)
+                        payloads[ranking_name] = ranking
+                    except (OSError, json.JSONDecodeError):
+                        ranking = None
+                if ranking is not None and ranking.get("candidate_input_sha256") != candidate_sha:
+                    add_issue("STALE_VOTING_RESULT", ranking_name, "投票总榜未绑定当前候选池。")
+                human_approval = payloads.get("voting/human-approval.json")
+                if human_approval is not None and human_approval.get("ranking_sha256") != file_hash(ranking_path):
+                    add_issue("STALE_HUMAN_APPROVAL", "voting/human-approval.json", "人工确认文件未绑定当前投票总榜。")
+
+    if phase == "completed":
+        human_approval = payloads.get("voting/human-approval.json")
+        if human_approval is not None and (
+            human_approval.get("status") != "approved"
+            or not str(human_approval.get("reviewer") or "").strip()
+            or not str(human_approval.get("reviewed_at") or "").strip()
+        ):
+            add_issue("INCOMPLETE_HUMAN_APPROVAL", "voting/human-approval.json", "已完成运行缺少有效的具名人工确认。")
+
+    integrity_codes = {item["code"] for item in issues if item["code"] != "MISSING_ARTIFACT"}
+    if "INVALID_JSON" in integrity_codes or "RUN_ID_MISMATCH" in integrity_codes:
+        next_action_cn = "停止继续运行；先恢复或重新生成状态中列出的损坏/跨运行 JSON 文件。"
+        next_command = None
+    elif missing:
+        next_action_cn = "当前阶段产物不完整；请从最早缺失环节补齐或重新生成上述文件。"
+        next_command = None
+    elif "STALE_APPROVAL" in integrity_codes:
+        next_action_cn = "候选审批链已失效；请从候选确认阶段重新建立后续产物。"
+        next_command = None
+    elif "STALE_VALIDATION" in integrity_codes or "INVALID_VALIDATION" in integrity_codes:
+        next_action_cn = "Basic 数据或证据已变化，请重新校验；校验通过后再导出。"
+        next_command = "请让 WorkBuddy 重新使用 $collect-terminal-basics 执行校验"
+    elif "STALE_EXPORT" in integrity_codes or "INVALID_EXPORT" in integrity_codes or "MISSING_EXCEL" in integrity_codes:
+        next_action_cn = "导出产物已失效，请使用当前有效校验重新导出 Excel。"
+        next_command = "请让 WorkBuddy 重新使用 $export-terminal-basic-excel"
+    elif integrity_codes & {"STALE_VOTING_INPUT", "STALE_VOTING_RESULT", "STALE_HUMAN_APPROVAL", "INVALID_VOTING_REQUEST"}:
+        next_action_cn = "投票链已失效，请从当前 Stage 2 产物重新生成投票候选和结果。"
+        next_command = "请让 WorkBuddy 重新使用 $quarterly-highlight-voting"
+    elif phase in {"candidate_discovery", "awaiting_approval"}:
         next_action_cn = "完成候选清单后，请具名确认正式候选。"
         next_command = f"python3 .workbuddy/skills/smart-terminal-collection/scripts/workflow.py approve --run-dir {run_dir} --all-formal --reviewer '<姓名>'"
     elif phase in {"approved", "collecting"}:
@@ -188,10 +399,6 @@ def status_payload(run_dir: Path, state: dict[str, Any]) -> dict[str, Any]:
         next_action_cn = "本次运行已完成，可归档整个运行目录。"
         next_command = None
 
-    issues = [
-        {"code": "MISSING_ARTIFACT", "path": name, "message_cn": f"缺少当前阶段所需文件：{name}"}
-        for name in missing
-    ]
     return {
         "state": state,
         "readiness": "blocked" if issues else "ready",
@@ -413,15 +620,18 @@ def command_status(args: argparse.Namespace) -> int:
     if args.human:
         print(f"运行：{state['run_id']}")
         print(f"阶段：{state['phase']}")
-        print(f"就绪状态：{'可继续' if payload['readiness'] == 'ready' else '有缺件'}")
+        print(f"就绪状态：{'可继续' if payload['readiness'] == 'ready' else '已阻断'}")
         if payload["missing_files"]:
             print("缺少：" + "、".join(payload["missing_files"]))
+        for issue in payload["blocking_issues"]:
+            if issue["code"] != "MISSING_ARTIFACT":
+                print(f"问题：[{issue['code']}] {issue['message_cn']}")
         print("下一步：" + payload["next_action_cn"])
         if payload["next_command"]:
             print("命令：" + payload["next_command"])
     else:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
-    return 0
+    return 1 if args.strict and payload["readiness"] == "blocked" else 0
 
 
 def command_prepare_voting_approval(args: argparse.Namespace) -> int:
@@ -850,6 +1060,7 @@ def build_parser() -> argparse.ArgumentParser:
     status_parser = subparsers.add_parser("status", help="Show workflow phase and required artifact presence")
     status_parser.add_argument("--run-dir", required=True)
     status_parser.add_argument("--human", action="store_true", help="Print a concise Chinese status and next command")
+    status_parser.add_argument("--strict", action="store_true", help="Return exit code 1 when the run is blocked")
     status_parser.set_defaults(func=command_status)
 
     voting_parser = subparsers.add_parser("start-voting", help="Create the optional Stage 3 voting request")

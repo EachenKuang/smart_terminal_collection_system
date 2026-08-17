@@ -18,6 +18,7 @@ VALIDATE_BASICS = ROOT / ".workbuddy/skills/collect-terminal-basics/scripts/vali
 EXPORT = ROOT / ".workbuddy/skills/export-terminal-basic-excel/scripts/export_excel.py"
 VALIDATE_VOTING = ROOT / ".workbuddy/skills/quarterly-highlight-voting/scripts/validate_voting.py"
 CONSOLIDATE_VOTING = ROOT / ".workbuddy/skills/quarterly-highlight-voting/scripts/consolidate_rounds.py"
+RUN_DEMO = ROOT / "scripts/run_demo.py"
 DEMO = ROOT / "examples/demo-run"
 
 
@@ -103,6 +104,12 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(first_payload["run_id"], json.loads(second.stdout)["run_id"])
             state = json.loads((run_dir / "run-state.json").read_text(encoding="utf-8"))
             self.assertEqual(state["phase"], "approved")
+
+    def test_offline_demo_labels_expected_registry_warning(self) -> None:
+        result = self.run_command(str(RUN_DEMO))
+        self.assertIn("DEMO_NOTE 离线样例品牌未登记是预期行为", result.stdout)
+        self.assertNotIn("WARN:", result.stdout)
+        self.assertIn("DEMO_OK", result.stdout)
 
     def test_approval_rejects_cross_run_candidate_list(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -379,6 +386,48 @@ class WorkflowTests(unittest.TestCase):
             )
             self.assertIn("changed after validation", stale.stderr)
 
+    def test_status_reports_stale_and_invalid_artifacts_without_crashing(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            run_dir = self.copy_demo_sources(directory)
+            self.approve_and_validate(run_dir)
+            self.export_run(run_dir)
+            ready = json.loads(self.run_command(str(WORKFLOW), "status", "--run-dir", str(run_dir)).stdout)
+            self.assertEqual(ready["readiness"], "ready")
+
+            candidate_path = run_dir / "candidate-list.json"
+            hidden_candidate_path = run_dir / "candidate-list.hidden"
+            candidate_path.rename(hidden_candidate_path)
+            missing = json.loads(self.run_command(str(WORKFLOW), "status", "--run-dir", str(run_dir)).stdout)
+            self.assertIn("candidate-list.json", missing["missing_files"])
+            self.assertIn("最早缺失环节", missing["next_action_cn"])
+            hidden_candidate_path.rename(candidate_path)
+
+            original_basic = (run_dir / "terminal-basic.json").read_bytes()
+            basic = json.loads(original_basic)
+            basic["records"][0]["brand"] = "changed after export"
+            (run_dir / "terminal-basic.json").write_text(json.dumps(basic), encoding="utf-8")
+            stale = json.loads(self.run_command(str(WORKFLOW), "status", "--run-dir", str(run_dir)).stdout)
+            stale_codes = {item["code"] for item in stale["blocking_issues"]}
+            self.assertEqual(stale["readiness"], "blocked")
+            self.assertIn("STALE_VALIDATION", stale_codes)
+            self.assertIn("STALE_EXPORT", stale_codes)
+            self.assertIn("重新校验", stale["next_action_cn"])
+            strict = json.loads(
+                self.run_command(
+                    str(WORKFLOW), "status", "--run-dir", str(run_dir), "--strict", expected=1
+                ).stdout
+            )
+            self.assertEqual(strict["readiness"], "blocked")
+
+            (run_dir / "terminal-basic.json").write_bytes(original_basic)
+            (run_dir / "validation.json").write_text("{broken", encoding="utf-8")
+            invalid = json.loads(self.run_command(str(WORKFLOW), "status", "--run-dir", str(run_dir)).stdout)
+            self.assertIn("INVALID_JSON", {item["code"] for item in invalid["blocking_issues"]})
+            readable = self.run_command(str(WORKFLOW), "status", "--run-dir", str(run_dir), "--human").stdout
+            self.assertIn("就绪状态：已阻断", readable)
+            self.assertIn("问题：[INVALID_JSON]", readable)
+            self.assertIn("停止继续运行", readable)
+
     def test_draft_required_blanks_are_visible_warnings_not_fabrication_pressure(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             run_dir = self.copy_demo_sources(directory)
@@ -628,6 +677,13 @@ class WorkflowTests(unittest.TestCase):
             changed_candidate_input = json.loads(original_candidate_input)
             changed_candidate_input["candidates"][0]["raw_selling_points"] = ["changed after human gate"]
             candidate_input_path.write_text(json.dumps(changed_candidate_input), encoding="utf-8")
+            stale_status = json.loads(
+                self.run_command(str(WORKFLOW), "status", "--run-dir", str(run_dir)).stdout
+            )
+            self.assertIn(
+                "STALE_VOTING_RESULT",
+                {item["code"] for item in stale_status["blocking_issues"]},
+            )
             candidate_changed = self.run_command(str(WORKFLOW), "complete", "--run-dir", str(run_dir), expected=1)
             self.assertIn("candidate-input.json changed", candidate_changed.stderr)
             candidate_input_path.write_bytes(original_candidate_input)

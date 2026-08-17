@@ -14,15 +14,24 @@ ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "examples" / "demo-run"
 
 
-def run(*parts: str) -> None:
+def run(*parts: str, expected_warning: str = "", warning_note: str = "") -> None:
     command = [sys.executable, *parts]
     result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
     if result.returncode != 0:
         print(result.stdout)
         print(result.stderr, file=sys.stderr)
         raise SystemExit(result.returncode)
-    if result.stdout.strip():
-        print(result.stdout.strip())
+    output_lines = result.stdout.splitlines()
+    warning_seen = False
+    for line in output_lines:
+        if expected_warning and expected_warning in line:
+            warning_seen = True
+            continue
+        print(line)
+    if expected_warning:
+        if not warning_seen:
+            raise SystemExit(f"Expected demo warning was not emitted: {expected_warning}")
+        print(f"DEMO_NOTE {warning_note}")
 
 
 def main() -> int:
@@ -48,6 +57,8 @@ def main() -> int:
         str(DEMO / "candidate-list.json"),
         "--request",
         str(DEMO / "collection-request.json"),
+        expected_warning="brand is not in the official-domain registry",
+        warning_note="离线样例品牌未登记是预期行为；真实任务仍需官网注册表或人工核验。",
     )
     run(
         str(ROOT / ".workbuddy/skills/smart-terminal-collection/scripts/workflow.py"),
