@@ -104,6 +104,105 @@ def validate_human_decision_scope(approval: dict[str, Any], ranking: dict[str, A
         raise SystemExit(f"System recommendations are stale for: {', '.join(mismatched)}")
 
 
+def voting_result_paths(run_dir: Path, voting_request: dict[str, Any]) -> list[Path]:
+    rounds = voting_request.get("rounds")
+    if rounds not in {1, 3}:
+        raise SystemExit("voting-request.json rounds must be 1 or 3")
+    return [run_dir / f"voting/round-{number}/voting-result.json" for number in range(1, rounds + 1)]
+
+
+def status_payload(run_dir: Path, state: dict[str, Any]) -> dict[str, Any]:
+    phase = state["phase"]
+    standard_files = [
+        "collection-request.json",
+        "candidate-list.json",
+        "candidate-approval.json",
+        "terminal-basic.json",
+        "field-observations.json",
+        "validation.json",
+        "export-manifest.json",
+        "voting/voting-request.json",
+        "voting/candidate-input.json",
+        "voting/consolidated-ranking.json",
+        "voting/human-approval.json",
+    ]
+    voting_request_path = run_dir / "voting/voting-request.json"
+    voting_request = None
+    if voting_request_path.is_file():
+        try:
+            voting_request = load_json(voting_request_path)
+            standard_files.extend(str(path.relative_to(run_dir)) for path in voting_result_paths(run_dir, voting_request))
+        except (OSError, json.JSONDecodeError, SystemExit):
+            voting_request = None
+    files = {name: (run_dir / name).is_file() for name in dict.fromkeys(standard_files)}
+
+    required_by_phase = {
+        "candidate_discovery": ["collection-request.json", "candidate-list.json"],
+        "awaiting_approval": ["collection-request.json", "candidate-list.json"],
+        "approved": ["candidate-approval.json"],
+        "collecting": ["candidate-approval.json"],
+        "validated": ["terminal-basic.json", "field-observations.json", "validation.json"],
+        "exported": ["validation.json", "export-manifest.json"],
+        "voting": ["voting/voting-request.json", "voting/candidate-input.json"],
+        "awaiting_human_approval": ["voting/human-approval.json"],
+        "completed": ["export-manifest.json", "voting/human-approval.json"],
+    }
+    required = list(required_by_phase[phase])
+    if phase == "voting" and voting_request is not None:
+        required.extend(str(path.relative_to(run_dir)) for path in voting_result_paths(run_dir, voting_request))
+        required.append(str(voting_ranking_path(run_dir, voting_request).relative_to(run_dir)))
+    missing = [name for name in dict.fromkeys(required) if not files.get(name, (run_dir / name).is_file())]
+
+    if phase in {"candidate_discovery", "awaiting_approval"}:
+        next_action_cn = "完成候选清单后，请具名确认正式候选。"
+        next_command = f"python3 .workbuddy/skills/smart-terminal-collection/scripts/workflow.py approve --run-dir {run_dir} --all-formal --reviewer '<姓名>'"
+    elif phase in {"approved", "collecting"}:
+        next_action_cn = "采集 Basic 数据和字段证据，然后执行校验与 Excel 导出。"
+        next_command = "请让 WorkBuddy 继续使用 $collect-terminal-basics 和 $export-terminal-basic-excel"
+    elif phase == "validated":
+        next_action_cn = "使用当前 validation.json 导出标准 Excel。"
+        next_command = "请让 WorkBuddy 使用 $export-terminal-basic-excel"
+    elif phase == "exported":
+        next_action_cn = "采集已交付；如需季度亮点，再启动投票。"
+        next_command = f"python3 .workbuddy/skills/smart-terminal-collection/scripts/workflow.py start-voting --run-dir {run_dir} --quarter YYYYQn --cutoff YYYY-MM-DD"
+    elif phase == "voting":
+        approval_exists = files.get("voting/human-approval.json", False)
+        if missing:
+            next_action_cn = "补齐候选池和投票结果；状态中的 missing_files 即当前缺件。"
+            next_command = "请让 WorkBuddy 使用 $quarterly-highlight-voting 生成缺失文件"
+        elif not approval_exists:
+            next_action_cn = "投票结果已齐，生成可填写的人工确认文件。"
+            next_command = f"python3 .workbuddy/skills/smart-terminal-collection/scripts/workflow.py prepare-voting-approval --run-dir {run_dir}"
+        else:
+            next_action_cn = "校验投票链并进入人工确认闸门。"
+            next_command = f"python3 .workbuddy/skills/smart-terminal-collection/scripts/workflow.py await-voting-approval --run-dir {run_dir}"
+    elif phase == "awaiting_human_approval":
+        approval = load_json(run_dir / "voting/human-approval.json") if files.get("voting/human-approval.json") else {}
+        if approval.get("status") == "approved":
+            next_action_cn = "人工确认已完成，结束本次运行。"
+            next_command = f"python3 .workbuddy/skills/smart-terminal-collection/scripts/workflow.py complete --run-dir {run_dir}"
+        else:
+            next_action_cn = "逐项记录人工决定和原因，然后由具名复核人确认。"
+            next_command = f"python3 .workbuddy/skills/smart-terminal-collection/scripts/workflow.py set-voting-decision --run-dir {run_dir} --highlight-id '<ID>' --decision recommended --reason '<原因>'"
+    else:
+        next_action_cn = "本次运行已完成，可归档整个运行目录。"
+        next_command = None
+
+    issues = [
+        {"code": "MISSING_ARTIFACT", "path": name, "message_cn": f"缺少当前阶段所需文件：{name}"}
+        for name in missing
+    ]
+    return {
+        "state": state,
+        "readiness": "blocked" if issues else "ready",
+        "blocking_issues": issues,
+        "missing_files": missing,
+        "next_action_cn": next_action_cn,
+        "next_command": next_command,
+        "files": files,
+    }
+
+
 def validate_consolidated_ranking(ranking: dict[str, Any], round_payloads: list[dict[str, Any]]) -> None:
     weights = ranking.get("round_weights")
     if (
@@ -310,23 +409,115 @@ def command_approve(args: argparse.Namespace) -> int:
 def command_status(args: argparse.Namespace) -> int:
     run_dir = Path(args.run_dir).expanduser().resolve()
     state = load_state(run_dir)
-    files = {
-        name: (run_dir / name).exists()
-        for name in [
-            "collection-request.json",
-            "candidate-list.json",
-            "candidate-approval.json",
-            "terminal-basic.json",
-            "field-observations.json",
-            "validation.json",
-            "export-manifest.json",
-            "voting/voting-request.json",
-            "voting/candidate-input.json",
-            "voting/consolidated-ranking.json",
-            "voting/human-approval.json",
-        ]
+    payload = status_payload(run_dir, state)
+    if args.human:
+        print(f"运行：{state['run_id']}")
+        print(f"阶段：{state['phase']}")
+        print(f"就绪状态：{'可继续' if payload['readiness'] == 'ready' else '有缺件'}")
+        if payload["missing_files"]:
+            print("缺少：" + "、".join(payload["missing_files"]))
+        print("下一步：" + payload["next_action_cn"])
+        if payload["next_command"]:
+            print("命令：" + payload["next_command"])
+    else:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0
+
+
+def command_prepare_voting_approval(args: argparse.Namespace) -> int:
+    run_dir = Path(args.run_dir).expanduser().resolve()
+    state = require_phase(run_dir, {"voting"}, "prepare voting approval")
+    voting_request_path = run_dir / "voting/voting-request.json"
+    if not voting_request_path.is_file():
+        raise SystemExit("voting/voting-request.json is required")
+    voting_request = load_json(voting_request_path)
+    require_same_run_id(state["run_id"], {"voting-request.json": voting_request})
+    ranking_path = voting_ranking_path(run_dir, voting_request)
+    if not ranking_path.is_file():
+        raise SystemExit(f"Voting ranking is missing: {ranking_path.relative_to(run_dir)}")
+    ranking = load_json(ranking_path)
+    require_same_run_id(state["run_id"], {ranking_path.name: ranking})
+    results = ranking.get("results") or []
+    highlight_ids = [item.get("highlight_id") for item in results]
+    if not highlight_ids or any(not item for item in highlight_ids) or len(highlight_ids) != len(set(highlight_ids)):
+        raise SystemExit("Voting ranking requires unique non-empty highlight IDs")
+    approval_path = run_dir / "voting/human-approval.json"
+    if approval_path.exists() and not args.reset:
+        raise SystemExit("human-approval.json already exists; use --reset only if you intend to discard its decisions")
+    approval = {
+        "contract_version": "1.0",
+        "run_id": state["run_id"],
+        "quarter": voting_request.get("quarter"),
+        "ranking_sha256": file_hash(ranking_path),
+        "status": "awaiting_human_approval",
+        "decisions": [
+            {
+                "highlight_id": item["highlight_id"],
+                "system_recommendation": item.get("final_status"),
+                "human_decision": None,
+                "reason": None,
+            }
+            for item in results
+        ],
+        "reviewer": None,
+        "reviewed_at": None,
     }
-    print(json.dumps({"state": state, "files": files}, ensure_ascii=False, indent=2))
+    write_json(approval_path, approval)
+    print(json.dumps({"created": str(approval_path), "decisions": len(results)}, ensure_ascii=False))
+    return 0
+
+
+def command_set_voting_decision(args: argparse.Namespace) -> int:
+    run_dir = Path(args.run_dir).expanduser().resolve()
+    require_phase(run_dir, {"awaiting_human_approval"}, "record a human voting decision")
+    approval_path = run_dir / "voting/human-approval.json"
+    if not approval_path.is_file():
+        raise SystemExit("voting/human-approval.json is required")
+    reason = str(args.reason or "").strip()
+    if not reason:
+        raise SystemExit("A non-empty decision reason is required")
+    approval = load_json(approval_path)
+    if approval.get("status") != "awaiting_human_approval":
+        raise SystemExit("human-approval.json is not open for editing")
+    matches = [item for item in approval.get("decisions", []) if item.get("highlight_id") == args.highlight_id]
+    if len(matches) != 1:
+        raise SystemExit(f"Unknown or duplicate highlight_id: {args.highlight_id}")
+    matches[0]["human_decision"] = args.decision
+    matches[0]["reason"] = reason
+    write_json(approval_path, approval)
+    remaining = sum(1 for item in approval.get("decisions", []) if item.get("human_decision") not in HUMAN_FINAL_DECISIONS)
+    print(json.dumps({"updated": args.highlight_id, "decision": args.decision, "remaining": remaining}, ensure_ascii=False))
+    return 0
+
+
+def command_finalize_voting_approval(args: argparse.Namespace) -> int:
+    run_dir = Path(args.run_dir).expanduser().resolve()
+    state = require_phase(run_dir, {"awaiting_human_approval"}, "finalize voting approval")
+    reviewer = str(args.reviewer or "").strip()
+    if not reviewer:
+        raise SystemExit("Voting approval requires an explicit non-empty reviewer")
+    approval_path = run_dir / "voting/human-approval.json"
+    voting_request_path = run_dir / "voting/voting-request.json"
+    if not approval_path.is_file() or not voting_request_path.is_file():
+        raise SystemExit("human-approval.json and voting-request.json are required")
+    approval = load_json(approval_path)
+    voting_request = load_json(voting_request_path)
+    require_same_run_id(state["run_id"], {"human-approval.json": approval, "voting-request.json": voting_request})
+    ranking_path = voting_ranking_path(run_dir, voting_request)
+    if not ranking_path.is_file() or approval.get("ranking_sha256") != file_hash(ranking_path):
+        raise SystemExit("human-approval.json is not bound to the current voting ranking")
+    ranking = load_json(ranking_path)
+    validate_human_decision_scope(approval, ranking)
+    incomplete = [
+        item.get("highlight_id", "<missing>")
+        for item in approval.get("decisions", [])
+        if item.get("human_decision") not in HUMAN_FINAL_DECISIONS or not str(item.get("reason") or "").strip()
+    ]
+    if incomplete or not approval.get("decisions"):
+        raise SystemExit(f"Human decisions are incomplete: {', '.join(incomplete) or 'no decisions'}")
+    approval.update({"status": "approved", "reviewer": reviewer, "reviewed_at": now_iso()})
+    write_json(approval_path, approval)
+    print(json.dumps({"status": "approved", "reviewer": reviewer, "decisions": len(approval["decisions"])}, ensure_ascii=False))
     return 0
 
 
@@ -658,6 +849,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     status_parser = subparsers.add_parser("status", help="Show workflow phase and required artifact presence")
     status_parser.add_argument("--run-dir", required=True)
+    status_parser.add_argument("--human", action="store_true", help="Print a concise Chinese status and next command")
     status_parser.set_defaults(func=command_status)
 
     voting_parser = subparsers.add_parser("start-voting", help="Create the optional Stage 3 voting request")
@@ -667,9 +859,26 @@ def build_parser() -> argparse.ArgumentParser:
     voting_parser.add_argument("--rounds", type=int, choices=[1, 3], default=1)
     voting_parser.set_defaults(func=command_start_voting)
 
+    prepare_parser = subparsers.add_parser("prepare-voting-approval", help="Create a decision form from the current ranking")
+    prepare_parser.add_argument("--run-dir", required=True)
+    prepare_parser.add_argument("--reset", action="store_true", help="Discard and rebuild an existing decision form")
+    prepare_parser.set_defaults(func=command_prepare_voting_approval)
+
     await_parser = subparsers.add_parser("await-voting-approval", help="Validate voting outputs and enter the human approval gate")
     await_parser.add_argument("--run-dir", required=True)
     await_parser.set_defaults(func=command_await_voting_approval)
+
+    decision_parser = subparsers.add_parser("set-voting-decision", help="Record one human voting decision and reason")
+    decision_parser.add_argument("--run-dir", required=True)
+    decision_parser.add_argument("--highlight-id", required=True)
+    decision_parser.add_argument("--decision", required=True, choices=sorted(HUMAN_FINAL_DECISIONS))
+    decision_parser.add_argument("--reason", required=True)
+    decision_parser.set_defaults(func=command_set_voting_decision)
+
+    finalize_parser = subparsers.add_parser("finalize-voting-approval", help="Close the decision form with a named reviewer")
+    finalize_parser.add_argument("--run-dir", required=True)
+    finalize_parser.add_argument("--reviewer", required=True)
+    finalize_parser.set_defaults(func=command_finalize_voting_approval)
 
     complete_parser = subparsers.add_parser("complete", help="Complete a run after recorded human voting approval")
     complete_parser.add_argument("--run-dir", required=True)

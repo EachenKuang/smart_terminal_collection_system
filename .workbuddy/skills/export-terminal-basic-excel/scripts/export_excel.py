@@ -178,9 +178,60 @@ def update_range_suffix(value: str, last_row: int) -> str:
     return f"{match.group(1)}{match.group(2)}:{match.group(3)}{last_row}"
 
 
+def trim_sheet_rows(root: ET.Element, last_row: int, last_column: str) -> None:
+    sheet_data = root.find("x:sheetData", NS)
+    if sheet_data is None:
+        raise SystemExit("Template worksheet has no sheetData")
+    for row in list(sheet_data.findall("x:row", NS)):
+        if int(row.attrib.get("r", "0")) > last_row:
+            sheet_data.remove(row)
+    dimension = root.find("x:dimension", NS)
+    if dimension is None:
+        dimension = ET.Element(qname("dimension"))
+        root.insert(0, dimension)
+    dimension.attrib["ref"] = f"A1:{last_column}{last_row}"
+    for validation in root.findall(".//x:dataValidation", NS):
+        if "sqref" in validation.attrib:
+            validation.attrib["sqref"] = update_range_suffix(validation.attrib["sqref"], last_row)
+    for formatting in root.findall(".//x:conditionalFormatting", NS):
+        if "sqref" in formatting.attrib:
+            formatting.attrib["sqref"] = update_range_suffix(formatting.attrib["sqref"], last_row)
+
+
+def set_freeze_pane(root: ET.Element, x_split: int, y_split: int, top_left: str) -> None:
+    sheet_view = root.find("x:sheetViews/x:sheetView", NS)
+    if sheet_view is None:
+        return
+    for child in list(sheet_view):
+        if child.tag in {qname("pane"), qname("selection")}:
+            sheet_view.remove(child)
+    pane = ET.Element(
+        qname("pane"),
+        {
+            "xSplit": str(x_split),
+            "ySplit": str(y_split),
+            "topLeftCell": top_left,
+            "activePane": "bottomRight",
+            "state": "frozen",
+        },
+    )
+    sheet_view.insert(0, pane)
+    for active_pane, active_cell in [
+        ("topRight", top_left[:1] + "1"),
+        ("bottomLeft", "A" + re.search(r"\d+$", top_left).group()),
+        ("bottomRight", top_left),
+    ]:
+        ET.SubElement(
+            sheet_view,
+            qname("selection"),
+            {"pane": active_pane, "activeCell": active_cell, "sqref": active_cell},
+        )
+
+
 def patch_main_sheet(sheet_xml: bytes, records: list[dict[str, Any]], fields: list[dict[str, str]]) -> bytes:
     root = ET.fromstring(sheet_xml)
-    for row_number in range(4, 204):
+    last_row = max(4, 3 + len(records))
+    for row_number in range(4, last_row + 1):
         row = row_by_number(root, row_number)
         for column_number in range(1, 46):
             reference = f"{column_letters(column_number)}{row_number}"
@@ -192,13 +243,8 @@ def patch_main_sheet(sheet_xml: bytes, records: list[dict[str, Any]], fields: li
             reference = f"{column_letters(column_number)}{offset}"
             set_cell(cell_by_reference(row, reference), record.get(field["key"]), field["type"], field["key"])
 
-    last_row = max(53, 3 + len(records))
-    for validation in root.findall(".//x:dataValidation", NS):
-        if "sqref" in validation.attrib:
-            validation.attrib["sqref"] = update_range_suffix(validation.attrib["sqref"], last_row)
-    for formatting in root.findall(".//x:conditionalFormatting", NS):
-        if "sqref" in formatting.attrib:
-            formatting.attrib["sqref"] = update_range_suffix(formatting.attrib["sqref"], last_row)
+    trim_sheet_rows(root, last_row, "AS")
+    set_freeze_pane(root, 3, 3, "D4")
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
@@ -206,7 +252,8 @@ def patch_review_sheet(sheet_xml: bytes, review_tasks: list[dict[str, Any]]) -> 
     if len(review_tasks) > FIELD_REVIEW_END - FIELD_REVIEW_START + 1:
         raise SystemExit("field-reviews.json exceeds the 200-row template capacity")
     root = ET.fromstring(sheet_xml)
-    for row_number in range(FIELD_REVIEW_START, FIELD_REVIEW_END + 1):
+    last_row = max(FIELD_REVIEW_START, FIELD_REVIEW_START - 1 + len(review_tasks))
+    for row_number in range(FIELD_REVIEW_START, last_row + 1):
         row = row_by_number(root, row_number)
         for column in ["A", "B", "C", "D", "E", "F", "G", "H", "J"]:
             clear_cell(cell_by_reference(row, f"{column}{row_number}"))
@@ -264,12 +311,27 @@ def patch_review_sheet(sheet_xml: bytes, review_tasks: list[dict[str, Any]]) -> 
         if cached is None:
             cached = ET.SubElement(cell, qname("v"))
         cached.text = str(summary_value)
+    for formula in root.findall(".//x:row[@r='4']/x:c/x:f", NS):
+        if formula.text:
+            formula.text = formula.text.replace("$207", f"${last_row}")
+    trim_sheet_rows(root, last_row, "J")
+    set_freeze_pane(root, 2, 7, "C8")
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
 def patch_table(table_xml: bytes, last_row: int) -> bytes:
     root = ET.fromstring(table_xml)
     reference = f"A3:AS{last_row}"
+    root.attrib["ref"] = reference
+    auto_filter = root.find("x:autoFilter", NS)
+    if auto_filter is not None:
+        auto_filter.attrib["ref"] = reference
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def patch_review_table(table_xml: bytes, last_row: int) -> bytes:
+    root = ET.fromstring(table_xml)
+    reference = f"A7:J{last_row}"
     root.attrib["ref"] = reference
     auto_filter = root.find("x:autoFilter", NS)
     if auto_filter is not None:
@@ -344,13 +406,15 @@ def main() -> int:
         except ValueError as exc:
             raise SystemExit("Managed runs must write the Excel file inside the run directory") from exc
     review_tasks = load_json(args.reviews).get("review_tasks", []) if args.reviews else []
+    review_last_row = max(FIELD_REVIEW_START, FIELD_REVIEW_START - 1 + len(review_tasks))
 
     with zipfile.ZipFile(args.template) as source:
         fields = read_field_contract(source.read("xl/worksheets/sheet3.xml"))
         replacements = {
             "xl/worksheets/sheet2.xml": patch_main_sheet(source.read("xl/worksheets/sheet2.xml"), records, fields),
             "xl/worksheets/sheet5.xml": patch_review_sheet(source.read("xl/worksheets/sheet5.xml"), review_tasks),
-            "xl/tables/table1.xml": patch_table(source.read("xl/tables/table1.xml"), max(53, 3 + len(records))),
+            "xl/tables/table1.xml": patch_table(source.read("xl/tables/table1.xml"), max(4, 3 + len(records))),
+            "xl/tables/table3.xml": patch_review_table(source.read("xl/tables/table3.xml"), review_last_row),
             "xl/workbook.xml": patch_workbook(source.read("xl/workbook.xml")),
         }
         args.output.parent.mkdir(parents=True, exist_ok=True)

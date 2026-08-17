@@ -33,8 +33,8 @@ Only start this stage when the user explicitly asks for quarterly highlights or 
 2. Invoke `$quarterly-highlight-voting` using the approved Basic records, field evidence, Q1/Q2 calibration material, and any supplied industry or financial context.
 3. Default to one round. Use three rounds only for stability testing; the third round must be blind to earlier role scores.
 4. Validate every `voting-result.json`. For three rounds, build `consolidated-ranking.json` with 30%/30%/40% weights.
-5. Bind `human-approval.json` to the current ranking hash, then run `scripts/workflow.py await-voting-approval` and stop.
-6. After a named reviewer completes every decision and reason, set the approval status to `approved` and run `scripts/workflow.py complete`. Do not convert the system recommendation into a final quarterly conclusion implicitly.
+5. Run `scripts/workflow.py prepare-voting-approval`, then `await-voting-approval`, and stop. Do not hand-build or broadly rewrite the approval JSON.
+6. Record each decision with `set-voting-decision`, including a non-empty reason. Close the form with `finalize-voting-approval --reviewer <name>`, then run `complete`. Do not convert the system recommendation into a final quarterly conclusion implicitly.
 
 ## Non-negotiable rules
 
@@ -47,3 +47,5 @@ Only start this stage when the user explicitly asks for quarterly highlights or 
 - Product parameters are only part of voting context. Keep industry reports, financial context, role opinions, and official product facts in separate fields.
 
 Read [workflow-contracts.md](references/workflow-contracts.md) when creating or repairing run files.
+
+When the next step is unclear, run `scripts/workflow.py status --run-dir <path> --human` and follow its missing-file list and command.

@@ -23,4 +23,4 @@ voting/
 
 一轮适合日常候选推荐；三轮适合版本验收和稳定性验证。三轮默认权重为第一轮30%、第二轮30%、第三轮盲选40%。候选ID必须一致；状态不一致或任一轮缺少官方核验时，汇总结果强制进入人工复核。
 
-`human-approval.json` 必须保留系统建议、人工决定、改判原因、复核人和时间。人工未确认前，运行状态只能是 `awaiting_human_approval`。
+`human-approval.json` 必须由总流程的 `prepare-voting-approval` 从当前总榜生成，再用 `set-voting-decision` 逐项记录人工决定和原因，并由 `finalize-voting-approval` 写入具名复核人和时间。人工未确认前，运行状态只能是 `awaiting_human_approval`。

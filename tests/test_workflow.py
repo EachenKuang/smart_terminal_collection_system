@@ -348,8 +348,18 @@ class WorkflowTests(unittest.TestCase):
             output = self.export_run(run_dir)
             with zipfile.ZipFile(output) as workbook:
                 self.assertIn("xl/worksheets/sheet6.xml", workbook.namelist())
-                self.assertIn("demo_phone_cn", workbook.read("xl/worksheets/sheet2.xml").decode("utf-8"))
-                self.assertNotIn("sample_phone_cn", workbook.read("xl/worksheets/sheet5.xml").decode("utf-8"))
+                main_sheet = workbook.read("xl/worksheets/sheet2.xml").decode("utf-8")
+                review_sheet = workbook.read("xl/worksheets/sheet5.xml").decode("utf-8")
+                table = workbook.read("xl/tables/table1.xml").decode("utf-8")
+                review_table = workbook.read("xl/tables/table3.xml").decode("utf-8")
+                self.assertIn("demo_phone_cn", main_sheet)
+                self.assertIn('ref="A1:AS4"', main_sheet)
+                self.assertIn('xSplit="3" ySplit="3"', main_sheet)
+                self.assertIn('ref="A3:AS4"', table)
+                self.assertNotIn("sample_phone_cn", review_sheet)
+                self.assertIn('ref="A1:J8"', review_sheet)
+                self.assertIn('xSplit="2" ySplit="7"', review_sheet)
+                self.assertIn('ref="A7:J8"', review_table)
             manifest = json.loads((run_dir / "export-manifest.json").read_text(encoding="utf-8"))
             state = json.loads((run_dir / "run-state.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["status"], "exported")
@@ -370,39 +380,30 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn("changed after validation", stale.stderr)
 
     def test_draft_required_blanks_are_visible_warnings_not_fabrication_pressure(self) -> None:
-        source = ROOT / "runs/cn_20260701_20260731_44acb25d"
         with tempfile.TemporaryDirectory() as directory:
-            run_dir = Path(directory) / "run"
-            run_dir.mkdir()
-            for name in ["candidate-list.json", "candidate-approval.json", "terminal-basic.json", "field-observations.json"]:
-                shutil.copy2(source / name, run_dir / name)
-            observations = json.loads((run_dir / "field-observations.json").read_text(encoding="utf-8"))
-            migrated_official_urls = {
-                "nubia_navix_ultra": "https://www.nubia.com/cn/",
-                "iqoo_pad5c": "https://www.iqoo.com/cn/",
-                "redmagic_pad5_pro": "https://shop.nubia.com/shop/brand",
-                "moonix_ai_glasses": "https://moonix.cn/",
-                "iqoo_tws_5e": "https://www.iqoo.com/cn/",
-            }
-            for item in observations["observations"]:
-                if any(host in str(item.get("source_url")) for host in ["sina.cn", "news.samsung.com/tw"]):
-                    item["source_type"] = "trusted_secondary"
-                product_id = item.get("product_id")
-                if item.get("field_key") == "official_url" and product_id in migrated_official_urls:
-                    item["value"] = migrated_official_urls[product_id]
-                    item["source_url"] = migrated_official_urls[product_id]
-                    if product_id != "redmagic_pad5_pro":
-                        item["source_type"] = "official_product_page"
-                if product_id == "baidu_xiaodu_watch_fit" and item.get("field_key") == "official_url":
-                    item["source_type"] = "official_product_page"
-            (run_dir / "field-observations.json").write_text(json.dumps(observations), encoding="utf-8")
+            run_dir = self.copy_demo_sources(directory)
+            self.run_command(
+                str(WORKFLOW), "approve", "--run-dir", str(run_dir), "--all-formal", "--reviewer", "test"
+            )
+            required_blanks = {"height_mm", "wifi_version", "bluetooth_version", "nfc_support"}
             basics = json.loads((run_dir / "terminal-basic.json").read_text(encoding="utf-8"))
-            for record in basics["records"]:
-                if record.get("product_id") in migrated_official_urls:
-                    record["official_url"] = migrated_official_urls[record["product_id"]]
-            (run_dir / "terminal-basic.json").write_text(json.dumps(basics), encoding="utf-8")
-            run_id = json.loads((run_dir / "terminal-basic.json").read_text(encoding="utf-8"))["run_id"]
-            self.write_state(run_dir, run_id, "approved")
+            record = basics["records"][0]
+            record["data_status"] = "draft"
+            for field in required_blanks:
+                record[field] = None
+            record["missing_fields"] = ",".join(
+                sorted(key for key, value in record.items() if key != "missing_fields" and (value is None or value == ""))
+            )
+            (run_dir / "terminal-basic.json").write_text(
+                json.dumps(basics, ensure_ascii=False), encoding="utf-8"
+            )
+            observations = json.loads((run_dir / "field-observations.json").read_text(encoding="utf-8"))
+            observations["observations"] = [
+                item for item in observations["observations"] if item.get("field_key") not in required_blanks
+            ]
+            (run_dir / "field-observations.json").write_text(
+                json.dumps(observations, ensure_ascii=False), encoding="utf-8"
+            )
             result = self.run_command(
                 str(VALIDATE_BASICS),
                 str(run_dir / "terminal-basic.json"),
@@ -549,6 +550,16 @@ class WorkflowTests(unittest.TestCase):
                 "--cutoff",
                 "2026-07-24",
             )
+            status = json.loads(
+                self.run_command(str(WORKFLOW), "status", "--run-dir", str(run_dir)).stdout
+            )
+            self.assertIn("voting/round-1/voting-result.json", status["files"])
+            self.assertIn("voting/candidate-input.json", status["missing_files"])
+            readable = self.run_command(
+                str(WORKFLOW), "status", "--run-dir", str(run_dir), "--human"
+            ).stdout
+            self.assertIn("阶段：voting", readable)
+            self.assertIn("下一步：", readable)
             result_path = run_dir / "voting/round-1/voting-result.json"
             run_id = json.loads((run_dir / "collection-request.json").read_text(encoding="utf-8"))["run_id"]
             candidate_input = {
@@ -594,26 +605,9 @@ class WorkflowTests(unittest.TestCase):
             )
             result_payload["results"][0]["models"] = ["示例手机"]
             result_path.write_text(json.dumps(result_payload, ensure_ascii=False), encoding="utf-8")
-            approval = {
-                "contract_version": "1.0",
-                "run_id": run_id,
-                "quarter": "2026Q3",
-                "ranking_sha256": hashlib.sha256(result_path.read_bytes()).hexdigest(),
-                "status": "awaiting_human_approval",
-                "decisions": [
-                    {
-                        "highlight_id": item["highlight_id"],
-                        "system_recommendation": item["final_status"],
-                        "human_decision": None,
-                        "reason": None,
-                    }
-                    for item in result_payload["results"]
-                ],
-                "reviewer": None,
-                "reviewed_at": None,
-            }
             approval_path = run_dir / "voting/human-approval.json"
-            approval_path.write_text(json.dumps(approval), encoding="utf-8")
+            self.run_command(str(WORKFLOW), "prepare-voting-approval", "--run-dir", str(run_dir))
+            approval = json.loads(approval_path.read_text(encoding="utf-8"))
             self.run_command(str(WORKFLOW), "await-voting-approval", "--run-dir", str(run_dir))
 
             rejected = self.run_command(str(WORKFLOW), "complete", "--run-dir", str(run_dir), expected=1)
@@ -645,8 +639,27 @@ class WorkflowTests(unittest.TestCase):
             approval_path.write_text(json.dumps(approval), encoding="utf-8")
             invalid_decision = self.run_command(str(WORKFLOW), "complete", "--run-dir", str(run_dir), expected=1)
             self.assertIn("Human decisions are incomplete", invalid_decision.stderr)
-            approval["decisions"][0]["human_decision"] = "rejected"
+            approval.update({"status": "awaiting_human_approval", "reviewer": None, "reviewed_at": None})
+            for item in approval["decisions"]:
+                item["human_decision"] = None
+                item["reason"] = None
             approval_path.write_text(json.dumps(approval), encoding="utf-8")
+            for item in approval["decisions"]:
+                self.run_command(
+                    str(WORKFLOW),
+                    "set-voting-decision",
+                    "--run-dir",
+                    str(run_dir),
+                    "--highlight-id",
+                    item["highlight_id"],
+                    "--decision",
+                    "rejected",
+                    "--reason",
+                    "人工复核后同意系统建议",
+                )
+            self.run_command(
+                str(WORKFLOW), "finalize-voting-approval", "--run-dir", str(run_dir), "--reviewer", "human"
+            )
             self.run_command(str(WORKFLOW), "complete", "--run-dir", str(run_dir))
             state = json.loads((run_dir / "run-state.json").read_text(encoding="utf-8"))
             self.assertEqual(state["phase"], "completed")

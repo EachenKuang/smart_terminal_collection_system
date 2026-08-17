@@ -76,24 +76,100 @@ def main() -> int:
     if len(registries) == len(official_domain_copies) and any(item != registries[0] for item in registries[1:]):
         errors.append("Official-domain registry copies have drifted")
 
-    if errors:
-        print("BOOTSTRAP_FAILED")
-        for error in errors:
-            print(f"ERROR: {error}")
-        return 1
     voting_scripts = ROOT / ".workbuddy" / "skills" / "quarterly-highlight-voting" / "scripts"
     for name in ["validate_voting.py", "consolidate_rounds.py"]:
         if not (voting_scripts / name).is_file():
             errors.append(f"Missing voting script {name}")
     manifest = ROOT / "dist" / "MANIFEST.sha256"
-    if manifest.is_file():
-        for line in manifest.read_text(encoding="utf-8").splitlines():
+    expected_packages = {f"{skill}.skill" for skill in SKILLS}
+    manifest_entries: dict[str, str] = {}
+    if not manifest.is_file():
+        errors.append("Missing dist/MANIFEST.sha256; run python3 scripts/package_skills.py")
+    else:
+        for line_number, line in enumerate(manifest.read_text(encoding="utf-8").splitlines(), start=1):
             if not line.strip():
                 continue
-            expected, name = line.split(maxsplit=1)
-            package = ROOT / "dist" / name.strip()
-            if not package.is_file() or hashlib.sha256(package.read_bytes()).hexdigest() != expected:
-                errors.append(f"Package checksum mismatch: {name.strip()}")
+            match = re.fullmatch(r"([0-9a-f]{64})\s{2}([^/\\]+\.skill)", line)
+            if not match:
+                errors.append(f"Invalid manifest line {line_number}")
+                continue
+            digest, name = match.groups()
+            if name in manifest_entries:
+                errors.append(f"Duplicate manifest entry: {name}")
+                continue
+            manifest_entries[name] = digest
+        if set(manifest_entries) != expected_packages:
+            errors.append(
+                f"Manifest package set mismatch; missing={sorted(expected_packages - set(manifest_entries))}, "
+                f"extra={sorted(set(manifest_entries) - expected_packages)}"
+            )
+        for name, expected in manifest_entries.items():
+            package = ROOT / "dist" / name
+            if not package.is_file():
+                errors.append(f"Missing package: {name}")
+                continue
+            if hashlib.sha256(package.read_bytes()).hexdigest() != expected:
+                errors.append(f"Package checksum mismatch: {name}")
+                continue
+            try:
+                with zipfile.ZipFile(package) as archive:
+                    corrupt = archive.testzip()
+                    if corrupt:
+                        errors.append(f"Corrupt package member: {name}/{corrupt}")
+                    root = name.removesuffix(".skill")
+                    members = set(archive.namelist())
+                    for relative in ["SKILL.md", "VERSION.json", "agents/openai.yaml"]:
+                        if f"{root}/{relative}" not in members:
+                            errors.append(f"Package missing {root}/{relative}")
+                    wrong_roots = sorted({member.split("/", 1)[0] for member in members if member} - {root})
+                    if wrong_roots:
+                        errors.append(f"Package has unexpected root entries {name}: {wrong_roots}")
+                    skill_dir = ROOT / ".workbuddy" / "skills" / root
+                    source_members = {
+                        f"{root}/{path.relative_to(skill_dir)}": path
+                        for path in skill_dir.rglob("*")
+                        if path.is_file() and not path.is_symlink() and "__pycache__" not in path.parts and path.name != ".DS_Store"
+                    }
+                    if members != set(source_members):
+                        errors.append(f"Package contents do not match current source: {name}")
+                    else:
+                        changed = [member for member, path in source_members.items() if archive.read(member) != path.read_bytes()]
+                        if changed:
+                            errors.append(f"Package is stale for {name}: {changed[0]}")
+            except zipfile.BadZipFile:
+                errors.append(f"Package is not a valid zip archive: {name}")
+
+    release_path = ROOT / "dist" / "release.json"
+    if not release_path.is_file():
+        errors.append("Missing dist/release.json; run python3 scripts/package_skills.py")
+    else:
+        try:
+            release = json.loads(release_path.read_text(encoding="utf-8"))
+            if release.get("suite_name") != "smart-terminal-collection-system":
+                errors.append("release.json has an unexpected suite_name")
+            project_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+            project_version = re.search(r'^version\s*=\s*"([^"]+)"', project_text, re.MULTILINE)
+            if not project_version or release.get("suite_version") != project_version.group(1):
+                errors.append("release.json suite_version does not match pyproject.toml")
+            if release.get("contract_version") != "1.0":
+                errors.append("release.json has an unsupported contract_version")
+            release_packages = {item.get("filename"): item for item in release.get("packages", [])}
+            if set(release_packages) != expected_packages:
+                errors.append("release.json package set does not match the required Skills")
+            for name, entry in release_packages.items():
+                if manifest_entries and entry.get("sha256") != manifest_entries.get(name):
+                    errors.append(f"release.json checksum does not match manifest: {name}")
+                skill = name.removesuffix(".skill")
+                try:
+                    source_version = json.loads(
+                        (ROOT / ".workbuddy" / "skills" / skill / "VERSION.json").read_text(encoding="utf-8")
+                    )["version"]
+                except (OSError, json.JSONDecodeError, KeyError):
+                    source_version = None
+                if entry.get("version") != source_version:
+                    errors.append(f"release.json version does not match source: {name}")
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"Invalid dist/release.json: {exc}")
     if errors:
         print("BOOTSTRAP_FAILED")
         for error in errors:

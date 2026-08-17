@@ -21,7 +21,7 @@ description: Use when extracting, merging, scoring, voting on, or reviewing quar
 8. 计算 `综合分 = 规则评分 × 60% + 五角色平均分 × 40%`，再执行证据门槛和人工复核规则。
 9. 按 [output-schema.md](references/output-schema.md) 输出候选清单、角色明细、推荐层级、风险和待核问题。优先复制 [voting-result.json](assets/templates/voting-result.json) 与 [hotspot-summary.md](assets/templates/hotspot-summary.md)。
 10. 默认执行一轮；需要稳定性验证时执行三轮，第三轮必须盲选，不读取前两轮角色分数。每轮结果写入相同的 `run_id`、正确的 `round_number` 和 `candidate_input_sha256`，再运行 `scripts/validate_voting.py`；三轮结束后运行 `scripts/consolidate_rounds.py`。
-11. 生成 [human-approval.json](assets/templates/human-approval.json)，将 `ranking_sha256` 绑定到当前一轮结果或三轮总榜，再由总流程进入 `await-voting-approval` 并暂停。系统推荐不得直接写成最终季度结论。
+11. 由总流程运行 `prepare-voting-approval` 生成 [human-approval.json](assets/templates/human-approval.json)，自动将 `ranking_sha256` 绑定到当前一轮结果或三轮总榜；再进入 `await-voting-approval` 并暂停。系统推荐不得直接写成最终季度结论。
 
 ## 硬性规则
 

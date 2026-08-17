@@ -38,6 +38,17 @@ python3 scripts/bootstrap_check.py
 python3 scripts/run_demo.py
 ```
 
+`BOOTSTRAP_OK` 会同时检查五个 `.skill` 安装包、`dist/MANIFEST.sha256`、`dist/release.json` 与当前源码是否一致；如果修改过 Skill，请先运行 `python3 scripts/package_skills.py`。
+
+查看某次运行进度时，优先使用可读状态：
+
+```bash
+python3 .workbuddy/skills/smart-terminal-collection/scripts/workflow.py status \
+  --run-dir runs/<run_id> --human
+```
+
 运行成功后，示例 Excel 位于 `examples/demo-run/output/`。
 
 投票样例校验成功后，会在 `examples/q3-voting-demo/output/` 生成一份重新计算的总榜；仓库内的基准总榜不会被覆盖。
+
+离线演示使用 `example.invalid` 和未登记的示例品牌来证明“不访问真实网站也能回放”，因此示例品牌提示不是安装失败；真实任务仍需使用已登记官网或人工核验来源。

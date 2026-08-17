@@ -1,0 +1,37 @@
+{
+  "suite_name": "smart-terminal-collection-system",
+  "suite_version": "1.2.0",
+  "contract_version": "1.0",
+  "packages": [
+    {
+      "name": "collect-terminal-basics",
+      "version": "1.2.0",
+      "filename": "collect-terminal-basics.skill",
+      "sha256": "d59d0ae710036c9c766bc820a01248070ec39d30424d09593b93684df2d372fd"
+    },
+    {
+      "name": "discover-terminal-candidates",
+      "version": "1.2.0",
+      "filename": "discover-terminal-candidates.skill",
+      "sha256": "080a19edee9fa024ece42e80da054874bcc91e554381296839cd2d7ea6f6e4ba"
+    },
+    {
+      "name": "export-terminal-basic-excel",
+      "version": "1.2.0",
+      "filename": "export-terminal-basic-excel.skill",
+      "sha256": "9f6cdc6723956ef92542f60ac72ff68d2ae07f04b8b775df58dfc4b441921ff7"
+    },
+    {
+      "name": "quarterly-highlight-voting",
+      "version": "1.2.0",
+      "filename": "quarterly-highlight-voting.skill",
+      "sha256": "e23141fef77f74125a12545116890f51bce7a93eb9e1f523a330b968cbc9fa70"
+    },
+    {
+      "name": "smart-terminal-collection",
+      "version": "1.2.0",
+      "filename": "smart-terminal-collection.skill",
+      "sha256": "49833def817061804e8203cd56d100aa3b49b2140c942e8e510b9505520d02b7"
+    }
+  ]
+}
